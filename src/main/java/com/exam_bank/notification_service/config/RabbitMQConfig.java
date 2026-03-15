@@ -1,0 +1,177 @@
+package com.exam_bank.notification_service.config;
+
+import org.springframework.amqp.core.Binding;
+import org.springframework.amqp.core.BindingBuilder;
+import org.springframework.amqp.core.Queue;
+import org.springframework.amqp.core.TopicExchange;
+import org.springframework.amqp.rabbit.connection.ConnectionFactory;
+import org.springframework.amqp.rabbit.config.SimpleRabbitListenerContainerFactory;
+import org.springframework.amqp.support.converter.JacksonJsonMessageConverter;
+import org.springframework.amqp.support.converter.MessageConverter;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+import java.util.HashMap;
+import java.util.Map;
+
+@Configuration
+public class RabbitMQConfig {
+
+    @Value("${auth.notification.exchange}")
+    private String notificationExchange;
+
+    @Value("${auth.notification.email-otp-routing-key}")
+    private String emailOtpRoutingKey;
+
+    @Value("${auth.notification.email-account-locked-routing-key}")
+    private String emailAccountLockedRoutingKey;
+
+    @Value("${auth.notification.email-account-unlocked-routing-key}")
+    private String emailAccountUnlockedRoutingKey;
+
+    @Value("${auth.notification.email-queue}")
+    private String emailQueue;
+
+    @Value("${auth.notification.email-account-locked-queue}")
+    private String emailAccountLockedQueue;
+
+    @Value("${auth.notification.email-account-unlocked-queue}")
+    private String emailAccountUnlockedQueue;
+
+    @Value("${auth.notification.email-dead-letter-exchange}")
+    private String emailDeadLetterExchange;
+
+    @Value("${auth.notification.email-dead-letter-routing-key}")
+    private String emailDeadLetterRoutingKey;
+
+    @Value("${auth.notification.email-account-locked-dead-letter-routing-key}")
+    private String emailAccountLockedDeadLetterRoutingKey;
+
+    @Value("${auth.notification.email-account-unlocked-dead-letter-routing-key}")
+    private String emailAccountUnlockedDeadLetterRoutingKey;
+
+    @Value("${auth.notification.email-dead-letter-queue}")
+    private String emailDeadLetterQueue;
+
+    @Value("${auth.notification.email-account-locked-dead-letter-queue}")
+    private String emailAccountLockedDeadLetterQueue;
+
+    @Value("${auth.notification.email-account-unlocked-dead-letter-queue}")
+    private String emailAccountUnlockedDeadLetterQueue;
+
+    @Value("${auth.notification.listener.auto-startup:true}")
+    private boolean listenerAutoStartup;
+
+    @Bean
+    public TopicExchange notificationTopicExchange() {
+        return new TopicExchange(notificationExchange, true, false);
+    }
+
+    @Bean
+    public TopicExchange emailDeadLetterTopicExchange() {
+        return new TopicExchange(emailDeadLetterExchange, true, false);
+    }
+
+    @Bean
+    public Queue emailOtpQueue() {
+        Map<String, Object> arguments = new HashMap<>();
+        arguments.put("x-dead-letter-exchange", emailDeadLetterExchange);
+        arguments.put("x-dead-letter-routing-key", emailDeadLetterRoutingKey);
+        return new Queue(emailQueue, true, false, false, arguments);
+    }
+
+    @Bean
+    public Queue emailOtpDeadLetterQueue() {
+        return new Queue(emailDeadLetterQueue, true);
+    }
+
+    @Bean
+    public Queue accountLockedQueue() {
+        Map<String, Object> arguments = new HashMap<>();
+        arguments.put("x-dead-letter-exchange", emailDeadLetterExchange);
+        arguments.put("x-dead-letter-routing-key", emailAccountLockedDeadLetterRoutingKey);
+        return new Queue(emailAccountLockedQueue, true, false, false, arguments);
+    }
+
+    @Bean
+    public Queue accountUnlockedQueue() {
+        Map<String, Object> arguments = new HashMap<>();
+        arguments.put("x-dead-letter-exchange", emailDeadLetterExchange);
+        arguments.put("x-dead-letter-routing-key", emailAccountUnlockedDeadLetterRoutingKey);
+        return new Queue(emailAccountUnlockedQueue, true, false, false, arguments);
+    }
+
+    @Bean
+    public Queue accountLockedDeadLetterQueue() {
+        return new Queue(emailAccountLockedDeadLetterQueue, true);
+    }
+
+    @Bean
+    public Queue accountUnlockedDeadLetterQueue() {
+        return new Queue(emailAccountUnlockedDeadLetterQueue, true);
+    }
+
+    @Bean
+    public Binding emailOtpBinding(Queue emailOtpQueue, TopicExchange notificationTopicExchange) {
+        return BindingBuilder.bind(emailOtpQueue)
+                .to(notificationTopicExchange)
+                .with(emailOtpRoutingKey);
+    }
+
+    @Bean
+    public Binding emailOtpDeadLetterBinding(Queue emailOtpDeadLetterQueue,
+            TopicExchange emailDeadLetterTopicExchange) {
+        return BindingBuilder.bind(emailOtpDeadLetterQueue)
+                .to(emailDeadLetterTopicExchange)
+                .with(emailDeadLetterRoutingKey);
+    }
+
+    @Bean
+    public Binding accountLockedBinding(Queue accountLockedQueue, TopicExchange notificationTopicExchange) {
+        return BindingBuilder.bind(accountLockedQueue)
+                .to(notificationTopicExchange)
+                .with(emailAccountLockedRoutingKey);
+    }
+
+    @Bean
+    public Binding accountUnlockedBinding(Queue accountUnlockedQueue, TopicExchange notificationTopicExchange) {
+        return BindingBuilder.bind(accountUnlockedQueue)
+                .to(notificationTopicExchange)
+                .with(emailAccountUnlockedRoutingKey);
+    }
+
+    @Bean
+    public Binding accountLockedDeadLetterBinding(Queue accountLockedDeadLetterQueue,
+            TopicExchange emailDeadLetterTopicExchange) {
+        return BindingBuilder.bind(accountLockedDeadLetterQueue)
+                .to(emailDeadLetterTopicExchange)
+                .with(emailAccountLockedDeadLetterRoutingKey);
+    }
+
+    @Bean
+    public Binding accountUnlockedDeadLetterBinding(Queue accountUnlockedDeadLetterQueue,
+            TopicExchange emailDeadLetterTopicExchange) {
+        return BindingBuilder.bind(accountUnlockedDeadLetterQueue)
+                .to(emailDeadLetterTopicExchange)
+                .with(emailAccountUnlockedDeadLetterRoutingKey);
+    }
+
+    @Bean
+    public MessageConverter jacksonMessageConverter() {
+        return new JacksonJsonMessageConverter();
+    }
+
+    @Bean
+    public SimpleRabbitListenerContainerFactory rabbitListenerContainerFactory(
+            ConnectionFactory connectionFactory,
+            MessageConverter jacksonMessageConverter) {
+        SimpleRabbitListenerContainerFactory factory = new SimpleRabbitListenerContainerFactory();
+        factory.setConnectionFactory(connectionFactory);
+        factory.setMessageConverter(jacksonMessageConverter);
+        factory.setDefaultRequeueRejected(true);
+        factory.setPrefetchCount(1);
+        factory.setAutoStartup(listenerAutoStartup);
+        return factory;
+    }
+}

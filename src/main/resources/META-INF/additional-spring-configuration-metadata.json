@@ -1,0 +1,99 @@
+{
+    "properties": [
+        {
+            "name": "auth.notification.listener.auto-startup",
+            "type": "java.lang.String",
+            "description": "A description for 'auth.notification.listener.auto-startup'"
+        },
+        {
+            "name": "auth.notification.email-queue",
+            "type": "java.lang.String",
+            "description": "A description for 'auth.notification.email-queue'"
+        },
+        {
+            "name": "auth.notification.exchange",
+            "type": "java.lang.String",
+            "description": "A description for 'auth.notification.exchange'"
+        },
+        {
+            "name": "auth.notification.email-otp-routing-key",
+            "type": "java.lang.String",
+            "description": "A description for 'auth.notification.email-otp-routing-key'"
+        },
+        {
+            "name": "auth.notification.email-account-locked-routing-key",
+            "type": "java.lang.String",
+            "description": "Routing key for account-locked email notifications"
+        },
+        {
+            "name": "auth.notification.email-account-locked-queue",
+            "type": "java.lang.String",
+            "description": "Queue for account-locked email notifications"
+        },
+        {
+            "name": "auth.notification.email-account-locked-dead-letter-routing-key",
+            "type": "java.lang.String",
+            "description": "Dead-letter routing key for account-locked email notifications"
+        },
+        {
+            "name": "auth.notification.email-account-locked-dead-letter-queue",
+            "type": "java.lang.String",
+            "description": "Dead-letter queue for account-locked email notifications"
+        },
+        {
+            "name": "auth.notification.email-account-unlocked-routing-key",
+            "type": "java.lang.String",
+            "description": "Routing key for account-unlocked email notifications"
+        },
+        {
+            "name": "auth.notification.email-account-unlocked-queue",
+            "type": "java.lang.String",
+            "description": "Queue for account-unlocked email notifications"
+        },
+        {
+            "name": "auth.notification.email-account-unlocked-dead-letter-routing-key",
+            "type": "java.lang.String",
+            "description": "Dead-letter routing key for account-unlocked email notifications"
+        },
+        {
+            "name": "auth.notification.email-account-unlocked-dead-letter-queue",
+            "type": "java.lang.String",
+            "description": "Dead-letter queue for account-unlocked email notifications"
+        },
+        {
+            "name": "auth.notification.email-dead-letter-queue",
+            "type": "java.lang.String",
+            "description": "A description for 'auth.notification.email-dead-letter-queue'"
+        },
+        {
+            "name": "auth.notification.email-dead-letter-routing-key",
+            "type": "java.lang.String",
+            "description": "A description for 'auth.notification.email-dead-letter-routing-key'"
+        },
+        {
+            "name": "notification.email.from",
+            "type": "java.lang.String",
+            "description": "A description for 'notification.email.from'"
+        },
+        {
+            "name": "auth.notification.listener.auto-startup",
+            "type": "java.lang.String",
+            "description": "A description for 'auth.notification.listener.auto-startup'"
+        },
+        {
+            "name": "auth.notification.email-dead-letter-queue",
+            "type": "java.lang.String",
+            "description": "A description for 'auth.notification.email-dead-letter-queue'"
+        },
+        {
+            "name": "auth.notification.email-dead-letter-routing-key",
+            "type": "java.lang.String",
+            "description": "A description for 'auth.notification.email-dead-letter-routing-key'"
+        },
+        {
+            "name": "auth.notification.email-dead-letter-exchange",
+            "type": "java.lang.String",
+            "description": "A description for 'auth.notification.email-dead-letter-exchange'"
+        }
+    ]
+}
