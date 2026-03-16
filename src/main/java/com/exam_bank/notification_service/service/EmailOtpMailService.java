@@ -15,6 +15,10 @@ import jakarta.mail.internet.MimeMessage;
 @Service
 public class EmailOtpMailService {
 
+    private static final String DEFAULT_REASON = "No reason provided";
+    private static final String DEFAULT_CHANGED_BY = "system";
+    private static final String DEFAULT_CHANGED_AT = "unknown-time";
+
     private static final Logger log = LoggerFactory.getLogger(EmailOtpMailService.class);
 
     private final JavaMailSender javaMailSender;
@@ -113,9 +117,9 @@ public class EmailOtpMailService {
 
     private String buildAccountLockedBody(String fullName, String reason, String changedBy, String changedAt) {
         String safeName = StringUtils.hasText(fullName) ? fullName : "User";
-        String safeReason = StringUtils.hasText(reason) ? reason : "No reason provided";
-        String safeChangedBy = StringUtils.hasText(changedBy) ? changedBy : "system";
-        String safeChangedAt = StringUtils.hasText(changedAt) ? changedAt : "unknown-time";
+        String safeReason = StringUtils.hasText(reason) ? reason : DEFAULT_REASON;
+        String safeChangedBy = StringUtils.hasText(changedBy) ? changedBy : DEFAULT_CHANGED_BY;
+        String safeChangedAt = StringUtils.hasText(changedAt) ? changedAt : DEFAULT_CHANGED_AT;
 
         return "Hello " + safeName + ",\n\n"
                 + "Your account has been locked by an administrator.\n"
@@ -127,9 +131,9 @@ public class EmailOtpMailService {
 
     private String buildAccountLockedHtml(String fullName, String reason, String changedBy, String changedAt) {
         String safeName = StringUtils.hasText(fullName) ? escapeHtml(fullName) : "User";
-        String safeReason = StringUtils.hasText(reason) ? escapeHtml(reason) : "No reason provided";
-        String safeChangedBy = StringUtils.hasText(changedBy) ? escapeHtml(changedBy) : "system";
-        String safeChangedAt = StringUtils.hasText(changedAt) ? escapeHtml(changedAt) : "unknown-time";
+        String safeReason = StringUtils.hasText(reason) ? escapeHtml(reason) : DEFAULT_REASON;
+        String safeChangedBy = StringUtils.hasText(changedBy) ? escapeHtml(changedBy) : DEFAULT_CHANGED_BY;
+        String safeChangedAt = StringUtils.hasText(changedAt) ? escapeHtml(changedAt) : DEFAULT_CHANGED_AT;
 
         return "<html><body style='margin:0;padding:0;background:#f8fafc;font-family:Segoe UI,Arial,sans-serif;color:#0f172a;'>"
                 + "<table role='presentation' width='100%' cellspacing='0' cellpadding='0' style='padding:24px 0;'>"
@@ -157,9 +161,9 @@ public class EmailOtpMailService {
 
     private String buildAccountUnlockedBody(String fullName, String reason, String changedBy, String changedAt) {
         String safeName = StringUtils.hasText(fullName) ? fullName : "User";
-        String safeReason = StringUtils.hasText(reason) ? reason : "No reason provided";
-        String safeChangedBy = StringUtils.hasText(changedBy) ? changedBy : "system";
-        String safeChangedAt = StringUtils.hasText(changedAt) ? changedAt : "unknown-time";
+        String safeReason = StringUtils.hasText(reason) ? reason : DEFAULT_REASON;
+        String safeChangedBy = StringUtils.hasText(changedBy) ? changedBy : DEFAULT_CHANGED_BY;
+        String safeChangedAt = StringUtils.hasText(changedAt) ? changedAt : DEFAULT_CHANGED_AT;
 
         return "Hello " + safeName + ",\n\n"
                 + "Your account has been unlocked by an administrator.\n"
@@ -171,9 +175,9 @@ public class EmailOtpMailService {
 
     private String buildAccountUnlockedHtml(String fullName, String reason, String changedBy, String changedAt) {
         String safeName = StringUtils.hasText(fullName) ? escapeHtml(fullName) : "User";
-        String safeReason = StringUtils.hasText(reason) ? escapeHtml(reason) : "No reason provided";
-        String safeChangedBy = StringUtils.hasText(changedBy) ? escapeHtml(changedBy) : "system";
-        String safeChangedAt = StringUtils.hasText(changedAt) ? escapeHtml(changedAt) : "unknown-time";
+        String safeReason = StringUtils.hasText(reason) ? escapeHtml(reason) : DEFAULT_REASON;
+        String safeChangedBy = StringUtils.hasText(changedBy) ? escapeHtml(changedBy) : DEFAULT_CHANGED_BY;
+        String safeChangedAt = StringUtils.hasText(changedAt) ? escapeHtml(changedAt) : DEFAULT_CHANGED_AT;
 
         return "<html><body style='margin:0;padding:0;background:#f8fafc;font-family:Segoe UI,Arial,sans-serif;color:#0f172a;'>"
                 + "<table role='presentation' width='100%' cellspacing='0' cellpadding='0' style='padding:24px 0;'>"

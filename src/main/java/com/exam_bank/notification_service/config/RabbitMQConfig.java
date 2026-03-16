@@ -18,6 +18,9 @@ import java.util.Map;
 @Configuration
 public class RabbitMQConfig {
 
+    private static final String X_DEAD_LETTER_EXCHANGE = "x-dead-letter-exchange";
+    private static final String X_DEAD_LETTER_ROUTING_KEY = "x-dead-letter-routing-key";
+
     @Value("${auth.notification.exchange}")
     private String notificationExchange;
 
@@ -76,8 +79,8 @@ public class RabbitMQConfig {
     @Bean
     public Queue emailOtpQueue() {
         Map<String, Object> arguments = new HashMap<>();
-        arguments.put("x-dead-letter-exchange", emailDeadLetterExchange);
-        arguments.put("x-dead-letter-routing-key", emailDeadLetterRoutingKey);
+        arguments.put(X_DEAD_LETTER_EXCHANGE, emailDeadLetterExchange);
+        arguments.put(X_DEAD_LETTER_ROUTING_KEY, emailDeadLetterRoutingKey);
         return new Queue(emailQueue, true, false, false, arguments);
     }
 
@@ -89,16 +92,16 @@ public class RabbitMQConfig {
     @Bean
     public Queue accountLockedQueue() {
         Map<String, Object> arguments = new HashMap<>();
-        arguments.put("x-dead-letter-exchange", emailDeadLetterExchange);
-        arguments.put("x-dead-letter-routing-key", emailAccountLockedDeadLetterRoutingKey);
+        arguments.put(X_DEAD_LETTER_EXCHANGE, emailDeadLetterExchange);
+        arguments.put(X_DEAD_LETTER_ROUTING_KEY, emailAccountLockedDeadLetterRoutingKey);
         return new Queue(emailAccountLockedQueue, true, false, false, arguments);
     }
 
     @Bean
     public Queue accountUnlockedQueue() {
         Map<String, Object> arguments = new HashMap<>();
-        arguments.put("x-dead-letter-exchange", emailDeadLetterExchange);
-        arguments.put("x-dead-letter-routing-key", emailAccountUnlockedDeadLetterRoutingKey);
+        arguments.put(X_DEAD_LETTER_EXCHANGE, emailDeadLetterExchange);
+        arguments.put(X_DEAD_LETTER_ROUTING_KEY, emailAccountUnlockedDeadLetterRoutingKey);
         return new Queue(emailAccountUnlockedQueue, true, false, false, arguments);
     }
 
