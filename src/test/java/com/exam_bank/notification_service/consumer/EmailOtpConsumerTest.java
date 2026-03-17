@@ -18,11 +18,20 @@ class EmailOtpConsumerTest {
 
     @Test
     void shouldSendEmailWhenValidMessageReceived() {
+        EmailOtpMessage message = new EmailOtpMessage("user@gmail.com", "123456", "EMAIL_VERIFICATION");
+
+        consumer.consumeEmailOtp(message);
+
+        verify(emailOtpMailService).sendOtpEmail("user@gmail.com", "123456", "EMAIL_VERIFICATION");
+    }
+
+    @Test
+    void shouldUseForgotPasswordPurposeWhenPurposeMissing() {
         EmailOtpMessage message = new EmailOtpMessage("user@gmail.com", "123456");
 
         consumer.consumeEmailOtp(message);
 
-        verify(emailOtpMailService).sendOtpEmail("user@gmail.com", "123456");
+        verify(emailOtpMailService).sendOtpEmail("user@gmail.com", "123456", "FORGOT_PASSWORD");
     }
 
     @Test
@@ -48,7 +57,7 @@ class EmailOtpConsumerTest {
         EmailOtpMessage message = new EmailOtpMessage("user@gmail.com", "123456");
         doThrow(new MailSendException("smtp unavailable"))
                 .when(emailOtpMailService)
-                .sendOtpEmail("user@gmail.com", "123456");
+                .sendOtpEmail("user@gmail.com", "123456", "FORGOT_PASSWORD");
 
         assertThatThrownBy(() -> consumer.consumeEmailOtp(message))
                 .isInstanceOf(AmqpRejectAndDontRequeueException.class)

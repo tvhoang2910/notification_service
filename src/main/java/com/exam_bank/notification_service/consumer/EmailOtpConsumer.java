@@ -14,6 +14,7 @@ import org.springframework.util.StringUtils;
 public class EmailOtpConsumer {
 
     private static final Logger log = LoggerFactory.getLogger(EmailOtpConsumer.class);
+    private static final String DEFAULT_OTP_PURPOSE = "FORGOT_PASSWORD";
     private final EmailOtpMailService emailOtpMailService;
 
     public EmailOtpConsumer(EmailOtpMailService emailOtpMailService) {
@@ -29,7 +30,8 @@ public class EmailOtpConsumer {
         }
 
         try {
-            emailOtpMailService.sendOtpEmail(message.getEmail(), message.getOtp());
+            String purpose = StringUtils.hasText(message.getPurpose()) ? message.getPurpose() : DEFAULT_OTP_PURPOSE;
+            emailOtpMailService.sendOtpEmail(message.getEmail(), message.getOtp(), purpose);
             log.info("Queued OTP email delivery to {}", message.getEmail());
         } catch (MailSendException ex) {
             throw new AmqpRejectAndDontRequeueException("SMTP send failed, routed to DLQ", ex);

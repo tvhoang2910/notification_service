@@ -9,6 +9,7 @@ public class EmailOtpMessage {
 
     private String email;
     private String otp;
+    private String purpose;
 
     public EmailOtpMessage() {
     }
@@ -16,6 +17,12 @@ public class EmailOtpMessage {
     public EmailOtpMessage(String email, String otp) {
         this.email = email;
         this.otp = otp;
+    }
+
+    public EmailOtpMessage(String email, String otp, String purpose) {
+        this.email = email;
+        this.otp = otp;
+        this.purpose = purpose;
     }
 
 }

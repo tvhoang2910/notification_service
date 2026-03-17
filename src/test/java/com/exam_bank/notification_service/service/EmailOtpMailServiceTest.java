@@ -24,7 +24,7 @@ class EmailOtpMailServiceTest {
         JavaMailSender javaMailSender = mock(JavaMailSender.class);
         EmailOtpMailService service = new EmailOtpMailService(javaMailSender, "noreply@example.com");
 
-        service.sendOtpEmail("user@gmail.com", "123456");
+        service.sendOtpEmail("user@gmail.com", "123456", "FORGOT_PASSWORD");
 
         var messageCaptor = forClass(SimpleMailMessage.class);
         verify(javaMailSender, times(1)).send(messageCaptor.capture());
@@ -34,6 +34,21 @@ class EmailOtpMailServiceTest {
         assertThat(sent.getFrom()).isEqualTo("noreply@example.com");
         assertThat(sent.getSubject()).isEqualTo("Your OTP Verification Code");
         assertThat(sent.getText()).contains("123456");
+    }
+
+    @Test
+    void shouldBuildAndSendVerifyEmailOtpTemplate() {
+        JavaMailSender javaMailSender = mock(JavaMailSender.class);
+        EmailOtpMailService service = new EmailOtpMailService(javaMailSender, "noreply@example.com");
+
+        service.sendOtpEmail("user@gmail.com", "123456", "EMAIL_VERIFICATION");
+
+        var messageCaptor = forClass(SimpleMailMessage.class);
+        verify(javaMailSender, times(1)).send(messageCaptor.capture());
+
+        SimpleMailMessage sent = messageCaptor.getValue();
+        assertThat(sent.getSubject()).isEqualTo("ExamBank email verification code");
+        assertThat(sent.getText()).contains("activate sign-in");
     }
 
     @Test

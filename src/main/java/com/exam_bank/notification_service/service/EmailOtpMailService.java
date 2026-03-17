@@ -18,6 +18,7 @@ public class EmailOtpMailService {
     private static final String DEFAULT_REASON = "No reason provided";
     private static final String DEFAULT_CHANGED_BY = "system";
     private static final String DEFAULT_CHANGED_AT = "unknown-time";
+    private static final String PURPOSE_EMAIL_VERIFICATION = "EMAIL_VERIFICATION";
 
     private static final Logger log = LoggerFactory.getLogger(EmailOtpMailService.class);
 
@@ -31,18 +32,24 @@ public class EmailOtpMailService {
         this.fromAddress = fromAddress;
     }
 
-    public void sendOtpEmail(String toEmail, String otp) {
+    public void sendOtpEmail(String toEmail, String otp, String purpose) {
         SimpleMailMessage message = new SimpleMailMessage();
         message.setTo(toEmail);
-        message.setSubject("Your OTP Verification Code");
-        message.setText("Your OTP is: " + otp + "\nDo not share this code with anyone.");
+        if (PURPOSE_EMAIL_VERIFICATION.equalsIgnoreCase(purpose)) {
+            message.setSubject("ExamBank email verification code");
+            message.setText("Your email verification OTP is: " + otp
+                    + "\nPlease verify your account to activate sign-in.");
+        } else {
+            message.setSubject("Your OTP Verification Code");
+            message.setText("Your OTP is: " + otp + "\nDo not share this code with anyone.");
+        }
 
         if (StringUtils.hasText(fromAddress)) {
             message.setFrom(fromAddress);
         }
 
         javaMailSender.send(message);
-        log.info("Sending OTP email to {}, OTP: {}", toEmail, otp);
+        log.info("Sending OTP email to {}, purpose: {}", toEmail, purpose);
     }
 
     public void sendAccountLockedEmail(String toEmail, String fullName, String reason, String changedBy,
