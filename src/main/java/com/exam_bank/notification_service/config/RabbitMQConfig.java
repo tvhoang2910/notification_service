@@ -90,6 +90,24 @@ public class RabbitMQConfig {
     @Value("${auth.notification.listener.auto-startup:true}")
     private boolean listenerAutoStartup;
 
+    @Value("${auth.notification.web-push-subscription-review-routing-key}")
+    private String webPushSubscriptionReviewRoutingKey;
+
+    @Value("${auth.notification.web-push-subscription-reviewed-routing-key}")
+    private String webPushSubscriptionReviewedRoutingKey;
+
+    @Value("${auth.notification.web-push-subscription-review-queue}")
+    private String webPushSubscriptionReviewQueue;
+
+    @Value("${auth.notification.web-push-subscription-reviewed-queue}")
+    private String webPushSubscriptionReviewedQueue;
+
+    @Value("${auth.notification.admin-alert-routing-key}")
+    private String adminAlertRoutingKey;
+
+    @Value("${auth.notification.admin-alert-queue}")
+    private String adminAlertQueue;
+
     @Bean
     public TopicExchange notificationTopicExchange() {
         return new TopicExchange(notificationExchange, true, false);
@@ -239,6 +257,46 @@ public class RabbitMQConfig {
         return BindingBuilder.bind(subscriptionReviewedDeadLetterQueue)
                 .to(emailDeadLetterTopicExchange)
                 .with(emailSubscriptionReviewedDeadLetterRoutingKey);
+    }
+
+    @Bean
+    public Queue webPushReviewQueue() {
+        return new Queue(webPushSubscriptionReviewQueue, true);
+    }
+
+    @Bean
+    public Queue webPushReviewedQueue() {
+        return new Queue(webPushSubscriptionReviewedQueue, true);
+    }
+
+    @Bean
+    public Binding webPushSubscriptionReviewBinding(
+            Queue webPushReviewQueue,
+            TopicExchange notificationTopicExchange) {
+        return BindingBuilder.bind(webPushReviewQueue)
+                .to(notificationTopicExchange)
+                .with(webPushSubscriptionReviewRoutingKey);
+    }
+
+    @Bean
+    public Binding webPushSubscriptionReviewedBinding(
+            Queue webPushReviewedQueue,
+            TopicExchange notificationTopicExchange) {
+        return BindingBuilder.bind(webPushReviewedQueue)
+                .to(notificationTopicExchange)
+                .with(webPushSubscriptionReviewedRoutingKey);
+    }
+
+    @Bean
+    public Queue adminAlertQueue() {
+        return new Queue(adminAlertQueue, true);
+    }
+
+    @Bean
+    public Binding adminAlertBinding(Queue adminAlertQueue, TopicExchange notificationTopicExchange) {
+        return BindingBuilder.bind(adminAlertQueue)
+                .to(notificationTopicExchange)
+                .with(adminAlertRoutingKey);
     }
 
     @Bean

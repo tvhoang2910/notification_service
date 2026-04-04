@@ -5,6 +5,7 @@ import java.math.BigDecimal;
 public class SubscriptionReviewedMessage {
 
     private Long subscriptionId;
+    private Long subscriberUserId;
     private String userEmail;
     private String userFullName;
     private String planName;
@@ -20,6 +21,14 @@ public class SubscriptionReviewedMessage {
 
     public void setSubscriptionId(Long subscriptionId) {
         this.subscriptionId = subscriptionId;
+    }
+
+    public Long getSubscriberUserId() {
+        return subscriberUserId;
+    }
+
+    public void setSubscriberUserId(Long subscriberUserId) {
+        this.subscriberUserId = subscriberUserId;
     }
 
     public String getUserEmail() {
