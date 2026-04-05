@@ -22,7 +22,11 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestTemplate;
 
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 @Component
 public class WebPushConsumer {
@@ -97,15 +101,31 @@ public class WebPushConsumer {
 
     @RabbitListener(queues = "${auth.notification.admin-alert-queue}", containerFactory = "rabbitListenerContainerFactory")
     public void handleAdminAlert(AdminAlertMessage message) {
-        if (message == null || message.getTargetRoles() == null || message.getTargetRoles().isEmpty()) {
+        if (message == null) {
             log.warn("Invalid admin alert message, skipping");
             return;
         }
 
-        log.info("Processing admin alert: type={}, targetRoles={}, title={}",
-                message.getType(), message.getTargetRoles(), message.getTitle());
+        log.info("Processing admin alert: type={}, targetRoles={}, title={}, metadata={}",
+                message.getType(), message.getTargetRoles(), message.getTitle(), message.getMetadata());
 
         String payload = buildPayload(message);
+
+        List<Long> targetUserIds = extractTargetUserIds(message.getMetadata());
+        if (!targetUserIds.isEmpty()) {
+            for (Long userId : targetUserIds) {
+                List<PushSubscription> subscriptions = fetchSubscriptions(userId);
+                for (PushSubscription sub : subscriptions) {
+                    sendPush(sub, payload, "userId:" + userId);
+                }
+            }
+            return;
+        }
+
+        if (message.getTargetRoles() == null || message.getTargetRoles().isEmpty()) {
+            log.warn("Admin alert has no targetUserIds or targetRoles, skipping");
+            return;
+        }
 
         for (String role : message.getTargetRoles()) {
             List<PushSubscription> subscriptions = fetchSubscriptionsByRole(role);
@@ -139,6 +159,47 @@ public class WebPushConsumer {
             log.error("Failed to fetch push subscriptions for role={}: {}", role, e.getMessage());
             return List.of();
         }
+    }
+
+    private List<Long> extractTargetUserIds(Map<String, Object> metadata) {
+        if (metadata == null || metadata.isEmpty()) {
+            return List.of();
+        }
+
+        Set<Long> userIds = new LinkedHashSet<>();
+        Object single = metadata.get("targetUserId");
+        Long singleUserId = parseUserId(single);
+        if (singleUserId != null) {
+            userIds.add(singleUserId);
+        }
+
+        Object many = metadata.get("targetUserIds");
+        if (many instanceof Iterable<?> iterable) {
+            for (Object item : iterable) {
+                Long id = parseUserId(item);
+                if (id != null) {
+                    userIds.add(id);
+                }
+            }
+        }
+
+        return new ArrayList<>(userIds);
+    }
+
+    private Long parseUserId(Object raw) {
+        if (raw instanceof Number number) {
+            long value = number.longValue();
+            return value > 0 ? value : null;
+        }
+        if (raw instanceof String text) {
+            try {
+                long value = Long.parseLong(text.trim());
+                return value > 0 ? value : null;
+            } catch (NumberFormatException ignored) {
+                return null;
+            }
+        }
+        return null;
     }
 
     private void sendPush(PushSubscription sub, String payload, String context) {

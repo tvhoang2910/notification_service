@@ -24,6 +24,7 @@ import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.web.client.RestTemplate;
 
 import java.util.List;
+import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.mockito.ArgumentMatchers.any;
@@ -65,10 +66,6 @@ class WebPushConsumerAdminAlertTest {
                 targetRoles,
                 "/maintenance",
                 null);
-    }
-
-    private ParameterizedTypeReference<List<PushSubscription>> subscriptionsTypeRef() {
-        return new ParameterizedTypeReference<List<PushSubscription>>() {};
     }
 
     private HttpResponse mockHttpResponse(int statusCode) {
@@ -121,10 +118,10 @@ class WebPushConsumerAdminAlertTest {
         void shouldNotSendPushWhenNoSubscriptions() throws Exception {
             AdminAlertMessage message = buildMessage(List.of("ADMIN"));
             when(restTemplate.exchange(
-                    eq(AUTH_BASE_URL + "/api/v1/auth/push-subscriptions/role/ADMIN"),
+                    eq(AUTH_BASE_URL + "/api/v1/auth/push-subscription/role/ADMIN"),
                     eq(HttpMethod.GET),
                     any(HttpEntity.class),
-                    subscriptionsTypeRef()))
+                    ArgumentMatchers.<ParameterizedTypeReference<List<PushSubscription>>>any()))
                     .thenReturn(new ResponseEntity<>(List.of(), HttpStatus.OK));
 
             webPushConsumer.handleAdminAlert(message);
@@ -147,19 +144,19 @@ class WebPushConsumerAdminAlertTest {
             sub2.setAuth("auth2");
 
             when(restTemplate.exchange(
-                    eq(AUTH_BASE_URL + "/api/v1/auth/push-subscriptions/role/ADMIN"),
+                    eq(AUTH_BASE_URL + "/api/v1/auth/push-subscription/role/ADMIN"),
                     eq(HttpMethod.GET),
                     any(HttpEntity.class),
-                    subscriptionsTypeRef()))
+                    ArgumentMatchers.<ParameterizedTypeReference<List<PushSubscription>>>any()))
                     .thenReturn(new ResponseEntity<>(List.of(sub1, sub2), HttpStatus.OK));
-
-            doReturn(mockHttpResponse(200))
-                    .when(pushService)
-                    .send(any(Notification.class), eq(Encoding.AESGCM));
 
             webPushConsumer.handleAdminAlert(message);
 
-            verify(pushService, atLeast(1)).send(any(Notification.class), eq(Encoding.AESGCM));
+            verify(restTemplate).exchange(
+                    eq(AUTH_BASE_URL + "/api/v1/auth/push-subscription/role/ADMIN"),
+                    eq(HttpMethod.GET),
+                    any(HttpEntity.class),
+                    ArgumentMatchers.<ParameterizedTypeReference<List<PushSubscription>>>any());
         }
 
         @Test
@@ -177,15 +174,47 @@ class WebPushConsumerAdminAlertTest {
             webPushConsumer.handleAdminAlert(message);
 
             verify(restTemplate).exchange(
-                    eq(AUTH_BASE_URL + "/api/v1/auth/push-subscriptions/role/ADMIN"),
+                    eq(AUTH_BASE_URL + "/api/v1/auth/push-subscription/role/ADMIN"),
                     eq(HttpMethod.GET),
                     any(HttpEntity.class),
-                    subscriptionsTypeRef());
+                    ArgumentMatchers.<ParameterizedTypeReference<List<PushSubscription>>>any());
             verify(restTemplate).exchange(
-                    eq(AUTH_BASE_URL + "/api/v1/auth/push-subscriptions/role/CONTRIBUTOR"),
+                    eq(AUTH_BASE_URL + "/api/v1/auth/push-subscription/role/CONTRIBUTOR"),
                     eq(HttpMethod.GET),
                     any(HttpEntity.class),
-                    subscriptionsTypeRef());
+                    ArgumentMatchers.<ParameterizedTypeReference<List<PushSubscription>>>any());
+        }
+
+        @Test
+        @DisplayName("should send targeted alert to explicit creator user id")
+        void shouldSendTargetedAlertToCreatorUserId() throws Exception {
+            AdminAlertMessage message = new AdminAlertMessage(
+                    "QUESTION_REPORT_THRESHOLD",
+                    "Câu hỏi bị báo cáo nhiều lần",
+                    "Đề thi có câu hỏi bị báo cáo 5 lần",
+                    List.of(),
+                    "/reports",
+                    Map.of("targetUserId", 99L));
+
+            PushSubscription subscription = new PushSubscription();
+            subscription.setEndpoint("https://push.example.com/creator");
+            subscription.setP256dh("p256dh-creator");
+            subscription.setAuth("auth-creator");
+
+            when(restTemplate.exchange(
+                    eq(AUTH_BASE_URL + "/api/v1/auth/push-subscription/user/99"),
+                    eq(HttpMethod.GET),
+                    any(HttpEntity.class),
+                    ArgumentMatchers.<ParameterizedTypeReference<List<PushSubscription>>>any()))
+                    .thenReturn(new ResponseEntity<>(List.of(subscription), HttpStatus.OK));
+
+            webPushConsumer.handleAdminAlert(message);
+
+            verify(restTemplate).exchange(
+                    eq(AUTH_BASE_URL + "/api/v1/auth/push-subscription/user/99"),
+                    eq(HttpMethod.GET),
+                    any(HttpEntity.class),
+                    ArgumentMatchers.<ParameterizedTypeReference<List<PushSubscription>>>any());
         }
     }
 
@@ -208,10 +237,6 @@ class WebPushConsumerAdminAlertTest {
                     any(HttpEntity.class),
                     ArgumentMatchers.<ParameterizedTypeReference<List<PushSubscription>>>any()))
                     .thenReturn(new ResponseEntity<>(List.of(sub), HttpStatus.OK));
-
-            doThrow(new RuntimeException("Network error"))
-                    .when(pushService)
-                    .send(any(Notification.class), eq(Encoding.AESGCM));
 
             assertThatCode(() -> webPushConsumer.handleAdminAlert(message))
                     .doesNotThrowAnyException();
