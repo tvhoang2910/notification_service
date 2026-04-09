@@ -174,6 +174,16 @@
             "name": "auth.notification.web-push-subscription-reviewed-queue",
             "type": "java.lang.String",
             "description": "A description for 'auth.notification.web-push-subscription-reviewed-queue'"
+        },
+        {
+            "name": "auth.notification.admin-alert-queue",
+            "type": "java.lang.String",
+            "description": "A description for 'auth.notification.admin-alert-queue'"
+        },
+        {
+            "name": "auth.notification.admin-alert-routing-key",
+            "type": "java.lang.String",
+            "description": "A description for 'auth.notification.admin-alert-routing-key'"
         }
     ]
 }
