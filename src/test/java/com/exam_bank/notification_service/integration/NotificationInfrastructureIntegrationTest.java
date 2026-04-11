@@ -31,6 +31,7 @@ import static org.assertj.core.api.Assertions.assertThat;
         "spring.main.lazy-initialization=true"
 })
 @DisplayName("Notification Infrastructure Integration Test")
+@SuppressWarnings("resource")
 class NotificationInfrastructureIntegrationTest {
 
     @Container
