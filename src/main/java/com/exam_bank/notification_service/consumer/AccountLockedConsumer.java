@@ -1,6 +1,6 @@
 package com.exam_bank.notification_service.consumer;
 
-import com.exam_bank.notification_service.dto.AccountLockedMessage;
+import com.exam_bank.notification_contract.dto.AccountLockedMessage;
 import com.exam_bank.notification_service.service.EmailOtpMailService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -41,3 +41,4 @@ public class AccountLockedConsumer {
         }
     }
 }
+

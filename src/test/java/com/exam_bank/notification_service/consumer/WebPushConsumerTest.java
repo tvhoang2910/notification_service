@@ -1,7 +1,7 @@
 package com.exam_bank.notification_service.consumer;
 
-import com.exam_bank.notification_service.dto.AdminAlertMessage;
-import com.exam_bank.notification_service.dto.PushSubscription;
+import com.exam_bank.notification_contract.dto.AdminAlertMessage;
+import com.exam_bank.notification_contract.dto.PushSubscription;
 import nl.martijndwars.webpush.PushService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -146,3 +146,4 @@ class WebPushConsumerTest {
         return sub;
     }
 }
+

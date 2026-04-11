@@ -1,6 +1,6 @@
 package com.exam_bank.notification_service.consumer;
 
-import com.exam_bank.notification_service.dto.SubscriptionReviewedMessage;
+import com.exam_bank.notification_contract.dto.SubscriptionReviewedMessage;
 import com.exam_bank.notification_service.service.EmailOtpMailService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -96,3 +96,4 @@ class SubscriptionReviewedConsumerTest {
                 .hasCauseInstanceOf(MailSendException.class);
     }
 }
+

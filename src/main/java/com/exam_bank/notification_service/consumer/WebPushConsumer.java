@@ -1,9 +1,9 @@
 package com.exam_bank.notification_service.consumer;
 
-import com.exam_bank.notification_service.dto.AdminAlertMessage;
-import com.exam_bank.notification_service.dto.PushSubscription;
-import com.exam_bank.notification_service.dto.SubscriptionReviewRequestedMessage;
-import com.exam_bank.notification_service.dto.SubscriptionReviewedMessage;
+import com.exam_bank.notification_contract.dto.AdminAlertMessage;
+import com.exam_bank.notification_contract.dto.PushSubscription;
+import com.exam_bank.notification_contract.dto.SubscriptionReviewRequestedMessage;
+import com.exam_bank.notification_contract.dto.SubscriptionReviewedMessage;
 import nl.martijndwars.webpush.Encoding;
 import nl.martijndwars.webpush.Notification;
 import nl.martijndwars.webpush.PushService;
@@ -257,3 +257,4 @@ public class WebPushConsumer {
         return endpoint.substring(0, 10) + "***" + endpoint.substring(endpoint.length() - 5);
     }
 }
+
