@@ -1,6 +1,6 @@
 package com.exam_bank.notification_service.consumer;
 
-import com.exam_bank.notification_contract.dto.EmailOtpMessage;
+import com.exam_bank.notification_service.dto.EmailOtpMessage;
 import com.exam_bank.notification_service.service.EmailOtpMailService;
 import org.springframework.amqp.AmqpRejectAndDontRequeueException;
 import org.slf4j.Logger;
@@ -38,4 +38,3 @@ public class EmailOtpConsumer {
         }
     }
 }
-

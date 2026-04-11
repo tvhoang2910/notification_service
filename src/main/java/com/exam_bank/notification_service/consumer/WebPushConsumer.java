@@ -1,9 +1,10 @@
 package com.exam_bank.notification_service.consumer;
 
-import com.exam_bank.notification_contract.dto.AdminAlertMessage;
-import com.exam_bank.notification_contract.dto.PushSubscription;
-import com.exam_bank.notification_contract.dto.SubscriptionReviewRequestedMessage;
-import com.exam_bank.notification_contract.dto.SubscriptionReviewedMessage;
+import com.exam_bank.notification_service.dto.AdminAlertMessage;
+import com.exam_bank.notification_service.dto.PushSubscription;
+import com.exam_bank.notification_service.dto.SubscriptionReviewRequestedMessage;
+import com.exam_bank.notification_service.dto.SubscriptionReviewedMessage;
+import com.exam_bank.notification_service.service.PushSubscriptionProjectionService;
 import nl.martijndwars.webpush.Encoding;
 import nl.martijndwars.webpush.Notification;
 import nl.martijndwars.webpush.PushService;
@@ -13,18 +14,12 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.amqp.AmqpRejectAndDontRequeueException;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.core.ParameterizedTypeReference;
-import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpMethod;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
-import org.springframework.web.client.RestTemplate;
 
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
@@ -34,17 +29,11 @@ public class WebPushConsumer {
     private static final Logger log = LoggerFactory.getLogger(WebPushConsumer.class);
 
     private final PushService pushService;
-    private final RestTemplate restTemplate;
+    private final PushSubscriptionProjectionService projectionService;
 
-    @Value("${auth.service.base-url}")
-    private String authServiceBaseUrl;
-
-    @Value("${notification.internal-token}")
-    private String internalToken;
-
-    public WebPushConsumer(PushService pushService, RestTemplate restTemplate) {
+    public WebPushConsumer(PushService pushService, PushSubscriptionProjectionService projectionService) {
         this.pushService = pushService;
-        this.restTemplate = restTemplate;
+        this.projectionService = projectionService;
     }
 
     @RabbitListener(queues = "${auth.notification.web-push-subscription-review-queue}", containerFactory = "rabbitListenerContainerFactory")
@@ -145,20 +134,10 @@ public class WebPushConsumer {
     }
 
     private List<PushSubscription> fetchSubscriptionsByRole(String role) {
-        try {
-            HttpHeaders headers = new HttpHeaders();
-            headers.set("X-Internal-Token", internalToken);
-            HttpEntity<Void> entity = new HttpEntity<>(headers);
-            String url = authServiceBaseUrl + "/api/v1/auth/push-subscription/role/" + role.toUpperCase();
-            ResponseEntity<List<PushSubscription>> response = restTemplate.exchange(
-                    url, HttpMethod.GET, entity,
-                    new ParameterizedTypeReference<List<PushSubscription>>() {
-                    });
-            return response.getBody() != null ? response.getBody() : List.of();
-        } catch (Exception e) {
-            log.error("Failed to fetch push subscriptions for role={}: {}", role, e.getMessage());
+        if (role == null || role.isBlank()) {
             return List.of();
         }
+        return projectionService.getSubscriptionsByRole(role.toUpperCase(Locale.ROOT));
     }
 
     private List<Long> extractTargetUserIds(Map<String, Object> metadata) {
@@ -226,19 +205,7 @@ public class WebPushConsumer {
     }
 
     private List<PushSubscription> fetchSubscriptions(Long userId) {
-        try {
-            HttpHeaders headers = new HttpHeaders();
-            headers.set("X-Internal-Token", internalToken);
-            HttpEntity<Void> entity = new HttpEntity<>(headers);
-            String url = authServiceBaseUrl + "/api/v1/auth/push-subscription/user/" + userId;
-            ResponseEntity<List<PushSubscription>> response = restTemplate.exchange(
-                    url, HttpMethod.GET, entity, new ParameterizedTypeReference<List<PushSubscription>>() {
-                    });
-            return response.getBody() != null ? response.getBody() : List.of();
-        } catch (Exception e) {
-            log.error("Failed to fetch push subscriptions for userId={}: {}", userId, e.getMessage());
-            return List.of();
-        }
+        return projectionService.getSubscriptionsByUserId(userId);
     }
 
     private String escapeJson(String s) {
@@ -257,4 +224,3 @@ public class WebPushConsumer {
         return endpoint.substring(0, 10) + "***" + endpoint.substring(endpoint.length() - 5);
     }
 }
-

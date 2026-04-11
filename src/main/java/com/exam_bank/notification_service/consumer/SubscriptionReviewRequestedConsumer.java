@@ -1,6 +1,6 @@
 package com.exam_bank.notification_service.consumer;
 
-import com.exam_bank.notification_contract.dto.SubscriptionReviewRequestedMessage;
+import com.exam_bank.notification_service.dto.SubscriptionReviewRequestedMessage;
 import com.exam_bank.notification_service.service.EmailOtpMailService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -47,4 +47,3 @@ public class SubscriptionReviewRequestedConsumer {
         }
     }
 }
-

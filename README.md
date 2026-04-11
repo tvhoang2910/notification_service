@@ -161,19 +161,23 @@ Rule loi SMTP:
 
 Noi bo consumer se:
 
-- Goi auth_service de lay push subscriptions theo user hoac role.
+- Doc push subscription projection cache local da duoc dong bo tu auth.events.
 - Gui web-push qua PushService (VAPID).
 
 ## 7. Auth service integration
 
-WebPushConsumer goi cac endpoint internal sau cua auth_service:
+Notification service khong con goi internal HTTP endpoint cua auth_service.
 
-- GET /api/v1/auth/push-subscription/user/{userId}
-- GET /api/v1/auth/push-subscription/role/{role}
+Projection dong bo tu auth.events qua AuthProjectionConsumer:
 
-Header bat buoc:
+- UserProfileSyncMessage
+- PushSubscriptionSyncMessage
 
-- X-Internal-Token: <NOTIFICATION_INTERNAL_TOKEN>
+WebPushConsumer chi query PushSubscriptionProjectionService trong cung service.
+
+Ghi chu migration:
+
+- Internal endpoint cu cua auth da duoc danh dau DEPRECATED va co sunset date.
 
 ## 8. SMTP va VAPID ghi chu
 

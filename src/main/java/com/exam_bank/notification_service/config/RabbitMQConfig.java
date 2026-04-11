@@ -108,9 +108,29 @@ public class RabbitMQConfig {
     @Value("${auth.notification.admin-alert-queue}")
     private String adminAlertQueue;
 
+    @Value("${auth.events.exchange}")
+    private String authEventsExchange;
+
+    @Value("${auth.events.user-profile-sync-routing-key}")
+    private String authUserProfileSyncRoutingKey;
+
+    @Value("${auth.events.user-profile-sync.queue}")
+    private String authUserProfileSyncQueue;
+
+    @Value("${auth.events.push-subscription-sync-routing-key}")
+    private String authPushSubscriptionSyncRoutingKey;
+
+    @Value("${auth.events.push-subscription-sync.queue}")
+    private String authPushSubscriptionSyncQueue;
+
     @Bean
     public TopicExchange notificationTopicExchange() {
         return new TopicExchange(notificationExchange, true, false);
+    }
+
+    @Bean
+    public TopicExchange authEventsTopicExchange() {
+        return new TopicExchange(authEventsExchange, true, false);
     }
 
     @Bean
@@ -297,6 +317,34 @@ public class RabbitMQConfig {
         return BindingBuilder.bind(adminAlertQueue)
                 .to(notificationTopicExchange)
                 .with(adminAlertRoutingKey);
+    }
+
+    @Bean
+    public Queue authUserProfileSyncQueue() {
+        return new Queue(authUserProfileSyncQueue, true);
+    }
+
+    @Bean
+    public Queue authPushSubscriptionSyncQueue() {
+        return new Queue(authPushSubscriptionSyncQueue, true);
+    }
+
+    @Bean
+    public Binding authUserProfileSyncBinding(
+            Queue authUserProfileSyncQueue,
+            TopicExchange authEventsTopicExchange) {
+        return BindingBuilder.bind(authUserProfileSyncQueue)
+                .to(authEventsTopicExchange)
+                .with(authUserProfileSyncRoutingKey);
+    }
+
+    @Bean
+    public Binding authPushSubscriptionSyncBinding(
+            Queue authPushSubscriptionSyncQueue,
+            TopicExchange authEventsTopicExchange) {
+        return BindingBuilder.bind(authPushSubscriptionSyncQueue)
+                .to(authEventsTopicExchange)
+                .with(authPushSubscriptionSyncRoutingKey);
     }
 
     @Bean

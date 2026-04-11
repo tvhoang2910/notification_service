@@ -184,6 +184,31 @@
             "name": "auth.notification.admin-alert-routing-key",
             "type": "java.lang.String",
             "description": "A description for 'auth.notification.admin-alert-routing-key'"
+        },
+        {
+            "name": "auth.events.push-subscription-sync.queue",
+            "type": "java.lang.String",
+            "description": "A description for 'auth.events.push-subscription-sync.queue'"
+        },
+        {
+            "name": "auth.events.push-subscription-sync-routing-key",
+            "type": "java.lang.String",
+            "description": "A description for 'auth.events.push-subscription-sync-routing-key'"
+        },
+        {
+            "name": "auth.events.user-profile-sync.queue",
+            "type": "java.lang.String",
+            "description": "A description for 'auth.events.user-profile-sync.queue'"
+        },
+        {
+            "name": "auth.events.user-profile-sync-routing-key",
+            "type": "java.lang.String",
+            "description": "A description for 'auth.events.user-profile-sync-routing-key'"
+        },
+        {
+            "name": "auth.events.exchange",
+            "type": "java.lang.String",
+            "description": "A description for 'auth.events.exchange'"
         }
     ]
 }
