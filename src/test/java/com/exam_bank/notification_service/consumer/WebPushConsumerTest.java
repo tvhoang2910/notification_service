@@ -89,6 +89,45 @@ class WebPushConsumerTest {
                 verify(projectionService, never()).getSubscriptionsByRole(org.mockito.ArgumentMatchers.anyString());
         }
 
+        @Test
+        @DisplayName("handleAdminAlert supports ACHIEVEMENT_UNLOCKED payload composition")
+        void handleAdminAlertSupportsAchievementUnlockedType() {
+                WebPushConsumer consumer = new WebPushConsumer(pushService, projectionService);
+                PushSubscription subscription = sampleSubscription();
+                when(projectionService.getSubscriptionsByUserId(21L)).thenReturn(List.of(subscription));
+
+                AdminAlertMessage message = new AdminAlertMessage();
+                message.setType("ACHIEVEMENT_UNLOCKED");
+                message.setMetadata(Map.of(
+                                "targetUserId", 21,
+                                "achievementNames", List.of("Giữ nhịp học", "Phong độ cao")));
+
+                consumer.handleAdminAlert(message);
+
+                verify(projectionService).getSubscriptionsByUserId(21L);
+                verify(projectionService, never()).getSubscriptionsByRole(org.mockito.ArgumentMatchers.anyString());
+        }
+
+        @Test
+        @DisplayName("handleAdminAlert supports STREAK_QUALIFIED payload composition")
+        void handleAdminAlertSupportsStreakQualifiedType() {
+                WebPushConsumer consumer = new WebPushConsumer(pushService, projectionService);
+                PushSubscription subscription = sampleSubscription();
+                when(projectionService.getSubscriptionsByUserId(33L)).thenReturn(List.of(subscription));
+
+                AdminAlertMessage message = new AdminAlertMessage();
+                message.setType("STREAK_QUALIFIED");
+                message.setMetadata(Map.of(
+                                "targetUserId", "33",
+                                "streakDays", 5,
+                                "todayStudyMinutes", 45));
+
+                consumer.handleAdminAlert(message);
+
+                verify(projectionService).getSubscriptionsByUserId(33L);
+                verify(projectionService, never()).getSubscriptionsByRole(org.mockito.ArgumentMatchers.anyString());
+        }
+
         private PushSubscription sampleSubscription() {
                 PushSubscription sub = new PushSubscription();
                 sub.setEndpoint("https://push.example.com/subscription/1234567890");
