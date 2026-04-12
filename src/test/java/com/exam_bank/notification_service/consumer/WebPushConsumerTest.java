@@ -2,6 +2,8 @@ package com.exam_bank.notification_service.consumer;
 
 import com.exam_bank.notification_service.dto.AdminAlertMessage;
 import com.exam_bank.notification_service.dto.PushSubscription;
+import com.exam_bank.notification_service.dto.SubscriptionExpiryReminderMessage;
+import com.exam_bank.notification_service.dto.SubscriptionReviewedMessage;
 import com.exam_bank.notification_service.service.PushSubscriptionProjectionService;
 import nl.martijndwars.webpush.PushService;
 import org.junit.jupiter.api.DisplayName;
@@ -9,11 +11,13 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.amqp.AmqpRejectAndDontRequeueException;
 
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -70,6 +74,62 @@ class WebPushConsumerTest {
 
                 verify(projectionService).getSubscriptionsByRole("ADMIN");
                 verify(projectionService).getSubscriptionsByRole("CONTRIBUTOR");
+        }
+
+        @Test
+        @DisplayName("handleReviewed rejects invalid payload")
+        void handleReviewedRejectsInvalidPayload() {
+                WebPushConsumer consumer = new WebPushConsumer(pushService, projectionService);
+
+                assertThatThrownBy(() -> consumer.handleReviewed(new SubscriptionReviewedMessage()))
+                                .isInstanceOf(AmqpRejectAndDontRequeueException.class)
+                                .hasMessage("Invalid webpush reviewed payload");
+        }
+
+        @Test
+        @DisplayName("handleReviewed fetches subscriptions for subscriber user")
+        void handleReviewedFetchesSubscriptionsForSubscriber() {
+                WebPushConsumer consumer = new WebPushConsumer(pushService, projectionService);
+                PushSubscription subscription = sampleSubscription();
+                when(projectionService.getSubscriptionsByUserId(11L)).thenReturn(List.of(subscription));
+
+                SubscriptionReviewedMessage message = new SubscriptionReviewedMessage();
+                message.setSubscriberUserId(11L);
+                message.setSubscriptionId(90L);
+                message.setDecision("CANCELLED");
+                message.setPlanName("Pro Plan");
+
+                consumer.handleReviewed(message);
+
+                verify(projectionService).getSubscriptionsByUserId(11L);
+        }
+
+        @Test
+        @DisplayName("handleExpiryReminder rejects invalid payload")
+        void handleExpiryReminderRejectsInvalidPayload() {
+                WebPushConsumer consumer = new WebPushConsumer(pushService, projectionService);
+
+                assertThatThrownBy(() -> consumer.handleExpiryReminder(new SubscriptionExpiryReminderMessage()))
+                                .isInstanceOf(AmqpRejectAndDontRequeueException.class)
+                                .hasMessage("Invalid webpush subscription-expiry-reminder payload");
+        }
+
+        @Test
+        @DisplayName("handleExpiryReminder fetches subscriptions for subscriber user")
+        void handleExpiryReminderFetchesSubscriptionsForSubscriber() {
+                WebPushConsumer consumer = new WebPushConsumer(pushService, projectionService);
+                PushSubscription subscription = sampleSubscription();
+                when(projectionService.getSubscriptionsByUserId(12L)).thenReturn(List.of(subscription));
+
+                SubscriptionExpiryReminderMessage message = new SubscriptionExpiryReminderMessage();
+                message.setSubscriberUserId(12L);
+                message.setSubscriptionId(91L);
+                message.setPlanName("Pro Plan");
+                message.setExpiresAt("2026-04-13T09:00:00Z");
+
+                consumer.handleExpiryReminder(message);
+
+                verify(projectionService).getSubscriptionsByUserId(12L);
         }
 
         @Test

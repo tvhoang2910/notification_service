@@ -131,6 +131,26 @@
             "description": "A description for 'auth.notification.email-subscription-reviewed-routing-key'"
         },
         {
+            "name": "auth.notification.email-subscription-expiry-reminder-routing-key",
+            "type": "java.lang.String",
+            "description": "A description for 'auth.notification.email-subscription-expiry-reminder-routing-key'"
+        },
+        {
+            "name": "auth.notification.email-subscription-expiry-reminder-queue",
+            "type": "java.lang.String",
+            "description": "A description for 'auth.notification.email-subscription-expiry-reminder-queue'"
+        },
+        {
+            "name": "auth.notification.email-subscription-expiry-reminder-dead-letter-routing-key",
+            "type": "java.lang.String",
+            "description": "A description for 'auth.notification.email-subscription-expiry-reminder-dead-letter-routing-key'"
+        },
+        {
+            "name": "auth.notification.email-subscription-expiry-reminder-dead-letter-queue",
+            "type": "java.lang.String",
+            "description": "A description for 'auth.notification.email-subscription-expiry-reminder-dead-letter-queue'"
+        },
+        {
             "name": "auth.notification.email-subscription-review-routing-key",
             "type": "java.lang.String",
             "description": "A description for 'auth.notification.email-subscription-review-routing-key'"
@@ -139,6 +159,11 @@
             "name": "notification.vapid.public-key",
             "type": "java.lang.String",
             "description": "A description for 'notification.vapid.public-key'"
+        },
+        {
+            "name": "notification.vapid.subject",
+            "type": "java.lang.String",
+            "description": "A description for 'notification.vapid.subject'"
         },
         {
             "name": "notification.vapid.private-key",
@@ -171,9 +196,19 @@
             "description": "A description for 'auth.notification.web-push-subscription-reviewed-routing-key'"
         },
         {
+            "name": "auth.notification.web-push-subscription-expiry-reminder-routing-key",
+            "type": "java.lang.String",
+            "description": "A description for 'auth.notification.web-push-subscription-expiry-reminder-routing-key'"
+        },
+        {
             "name": "auth.notification.web-push-subscription-reviewed-queue",
             "type": "java.lang.String",
             "description": "A description for 'auth.notification.web-push-subscription-reviewed-queue'"
+        },
+        {
+            "name": "auth.notification.web-push-subscription-expiry-reminder-queue",
+            "type": "java.lang.String",
+            "description": "A description for 'auth.notification.web-push-subscription-expiry-reminder-queue'"
         },
         {
             "name": "auth.notification.admin-alert-queue",
@@ -209,6 +244,11 @@
             "name": "auth.events.exchange",
             "type": "java.lang.String",
             "description": "A description for 'auth.events.exchange'"
+        },
+        {
+            "name": "notification.vapid.subject",
+            "type": "java.lang.String",
+            "description": "A description for 'notification.vapid.subject'"
         }
     ]
 }

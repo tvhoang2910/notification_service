@@ -21,6 +21,9 @@ public class EmailOtpMailService {
     private static final String DEFAULT_CHANGED_BY = "system";
     private static final String DEFAULT_CHANGED_AT = "unknown-time";
     private static final String PURPOSE_EMAIL_VERIFICATION = "EMAIL_VERIFICATION";
+    private static final String DECISION_APPROVED = "APPROVED";
+    private static final String DECISION_REJECTED = "REJECTED";
+    private static final String DECISION_CANCELLED = "CANCELLED";
 
     private static final Logger log = LoggerFactory.getLogger(EmailOtpMailService.class);
 
@@ -364,10 +367,7 @@ public class EmailOtpMailService {
             String reviewedBy,
             String reviewNote,
             String reviewedAt) {
-        boolean approved = "APPROVED".equalsIgnoreCase(decision);
-        String subject = approved
-                ? "ExamBank - Yeu cau Premium cua ban da duoc duyet"
-                : "ExamBank - Yeu cau Premium cua ban da bi tu choi";
+        String subject = resolveReviewedSubject(decision);
 
         try {
             MimeMessage mimeMessage = javaMailSender.createMimeMessage();
@@ -424,13 +424,20 @@ public class EmailOtpMailService {
         String safeName = StringUtils.hasText(userFullName) ? userFullName : "User";
         String safePlanName = StringUtils.hasText(planName) ? planName : "Unknown plan";
         String safePrice = purchasedPrice == null ? "N/A" : purchasedPrice.toPlainString();
-        String safeDecision = StringUtils.hasText(decision) ? decision : "UNKNOWN";
+        boolean approved = isApprovedDecision(decision);
+        boolean cancelled = isCancelledDecision(decision);
+        String safeDecision = resolveDecisionLabel(decision);
         String safeReviewedBy = StringUtils.hasText(reviewedBy) ? reviewedBy : DEFAULT_CHANGED_BY;
         String safeReviewNote = StringUtils.hasText(reviewNote) ? reviewNote : "Khong co ghi chu";
         String safeReviewedAt = StringUtils.hasText(reviewedAt) ? reviewedAt : DEFAULT_CHANGED_AT;
+        String headline = approved
+                ? "Yeu cau Premium cua ban da duoc duyet."
+                : cancelled
+                        ? "Goi Premium cua ban da bi huy boi quan tri vien."
+                        : "Yeu cau Premium cua ban da bi tu choi.";
 
         message.setText("Hello " + safeName + ",\n\n"
-                + "Yeu cau Premium cua ban da duoc xu ly.\n"
+                + headline + "\n"
                 + "Subscription ID: " + subscriptionId + "\n"
                 + "Goi: " + safePlanName + "\n"
                 + "So tien: " + safePrice + "\n"
@@ -457,18 +464,31 @@ public class EmailOtpMailService {
             String reviewedBy,
             String reviewNote,
             String reviewedAt) {
-        boolean approved = "APPROVED".equalsIgnoreCase(decision);
+        boolean approved = isApprovedDecision(decision);
+        boolean cancelled = isCancelledDecision(decision);
         String safeName = StringUtils.hasText(userFullName) ? escapeHtml(userFullName) : "User";
         String safePlanName = StringUtils.hasText(planName) ? escapeHtml(planName) : "Unknown plan";
         String safePrice = purchasedPrice == null ? "N/A" : escapeHtml(purchasedPrice.toPlainString());
-        String safeDecision = StringUtils.hasText(decision) ? escapeHtml(decision) : "UNKNOWN";
+        String safeDecision = escapeHtml(resolveDecisionLabel(decision));
         String safeReviewedBy = StringUtils.hasText(reviewedBy) ? escapeHtml(reviewedBy) : DEFAULT_CHANGED_BY;
         String safeReviewNote = StringUtils.hasText(reviewNote) ? escapeHtml(reviewNote) : "Khong co ghi chu";
         String safeReviewedAt = StringUtils.hasText(reviewedAt) ? escapeHtml(reviewedAt) : DEFAULT_CHANGED_AT;
         String safeSubscriptionId = subscriptionId == null ? "-" : String.valueOf(subscriptionId);
-        String toneColor = approved ? "#15803d" : "#b91c1c";
-        String boxBackground = approved ? "#f0fdf4" : "#fef2f2";
-        String boxBorder = approved ? "#bbf7d0" : "#fecaca";
+        String toneColor = approved ? "#15803d" : cancelled ? "#b45309" : "#b91c1c";
+        String boxBackground = approved ? "#f0fdf4" : cancelled ? "#fffbeb" : "#fef2f2";
+        String boxBorder = approved ? "#bbf7d0" : cancelled ? "#fcd34d" : "#fecaca";
+        String headline = approved
+                ? "Yeu cau cua ban da duoc duyet"
+                : cancelled
+                        ? "Goi Premium cua ban da bi huy"
+                        : "Yeu cau cua ban da bi tu choi";
+        String intro = approved
+                ? "Xin chao <strong>" + safeName + "</strong>, yeu cau Premium cua ban vua duoc chap thuan."
+                : cancelled
+                        ? "Xin chao <strong>" + safeName
+                                + "</strong>, goi Premium hien tai cua ban da bi huy boi quan tri vien."
+                        : "Xin chao <strong>" + safeName
+                                + "</strong>, yeu cau Premium cua ban da bi tu choi sau khi xem xet.";
 
         return "<html><body style='margin:0;padding:0;background:#f8fafc;font-family:Segoe UI,Arial,sans-serif;color:#0f172a;'>"
                 + "<table role='presentation' width='100%' cellspacing='0' cellpadding='0' style='padding:24px 0;'>"
@@ -480,9 +500,8 @@ public class EmailOtpMailService {
                 + "</td></tr>"
                 + "<tr><td style='padding:24px;'>"
                 + "<h2 style='margin:0 0 12px 0;font-size:22px;color:" + toneColor
-                + ";'>Yeu cau cua ban da duoc xu ly</h2>"
-                + "<p style='margin:0 0 12px 0;font-size:14px;line-height:1.6;'>Xin chao <strong>" + safeName
-                + "</strong>, yeu cau Premium cua ban vua duoc cap nhat ket qua.</p>"
+                + ";'>" + headline + "</h2>"
+                + "<p style='margin:0 0 12px 0;font-size:14px;line-height:1.6;'>" + intro + "</p>"
                 + "<div style='margin:16px 0;padding:14px 16px;background:" + boxBackground
                 + ";border:1px solid " + boxBorder + ";border-radius:10px;'>"
                 + "<div style='font-size:13px;margin-bottom:8px;'><strong>Subscription ID:</strong> "
@@ -500,6 +519,157 @@ public class EmailOtpMailService {
                 + "</td></tr>"
                 + "<tr><td style='padding:14px 24px;background:#f8fafc;font-size:12px;color:#64748b;'>Email tu dong tu ExamBank Notification Service.</td></tr>"
                 + "</table></td></tr></table></body></html>";
+    }
+
+    public void sendSubscriptionExpiryReminderEmail(
+            String userEmail,
+            String userFullName,
+            Long subscriptionId,
+            String planName,
+            BigDecimal purchasedPrice,
+            String expiresAt,
+            String remindedAt) {
+        String subject = "ExamBank - Goi Premium cua ban se het han sau 3 ngay";
+
+        try {
+            MimeMessage mimeMessage = javaMailSender.createMimeMessage();
+            MimeMessageHelper helper = new MimeMessageHelper(mimeMessage, true, "UTF-8");
+            helper.setTo(userEmail);
+            helper.setSubject(subject);
+            helper.setText(buildSubscriptionExpiryReminderHtml(
+                    userFullName,
+                    subscriptionId,
+                    planName,
+                    purchasedPrice,
+                    expiresAt,
+                    remindedAt), true);
+            if (StringUtils.hasText(fromAddress)) {
+                helper.setFrom(fromAddress);
+            }
+
+            javaMailSender.send(mimeMessage);
+            log.info("Sending subscription-expiry-reminder HTML email to {}", userEmail);
+        } catch (MessagingException exception) {
+            log.warn("Failed to build HTML subscription-expiry-reminder email for {}, fallback to text", userEmail,
+                    exception);
+            sendSubscriptionExpiryReminderEmailFallback(
+                    userEmail,
+                    userFullName,
+                    subscriptionId,
+                    planName,
+                    purchasedPrice,
+                    expiresAt,
+                    remindedAt,
+                    subject);
+        }
+    }
+
+    private void sendSubscriptionExpiryReminderEmailFallback(
+            String userEmail,
+            String userFullName,
+            Long subscriptionId,
+            String planName,
+            BigDecimal purchasedPrice,
+            String expiresAt,
+            String remindedAt,
+            String subject) {
+        SimpleMailMessage message = new SimpleMailMessage();
+        message.setTo(userEmail);
+        message.setSubject(subject);
+
+        String safeName = StringUtils.hasText(userFullName) ? userFullName : "User";
+        String safePlanName = StringUtils.hasText(planName) ? planName : "Unknown plan";
+        String safePrice = purchasedPrice == null ? "N/A" : purchasedPrice.toPlainString();
+        String safeExpiresAt = StringUtils.hasText(expiresAt) ? expiresAt : DEFAULT_CHANGED_AT;
+        String safeRemindedAt = StringUtils.hasText(remindedAt) ? remindedAt : DEFAULT_CHANGED_AT;
+
+        message.setText("Hello " + safeName + ",\n\n"
+                + "Goi Premium cua ban se het han trong vong 3 ngay toi.\n"
+                + "Subscription ID: " + subscriptionId + "\n"
+                + "Goi: " + safePlanName + "\n"
+                + "So tien: " + safePrice + "\n"
+                + "Het han luc: " + safeExpiresAt + "\n"
+                + "Thong bao duoc gui luc: " + safeRemindedAt + "\n\n"
+                + "Vui long gia han de tranh gian doan quyen loi Premium.");
+
+        if (StringUtils.hasText(fromAddress)) {
+            message.setFrom(fromAddress);
+        }
+
+        javaMailSender.send(message);
+        log.info("Sending subscription-expiry-reminder text email to {}", userEmail);
+    }
+
+    private String buildSubscriptionExpiryReminderHtml(
+            String userFullName,
+            Long subscriptionId,
+            String planName,
+            BigDecimal purchasedPrice,
+            String expiresAt,
+            String remindedAt) {
+        String safeName = StringUtils.hasText(userFullName) ? escapeHtml(userFullName) : "User";
+        String safePlanName = StringUtils.hasText(planName) ? escapeHtml(planName) : "Unknown plan";
+        String safePrice = purchasedPrice == null ? "N/A" : escapeHtml(purchasedPrice.toPlainString());
+        String safeExpiresAt = StringUtils.hasText(expiresAt) ? escapeHtml(expiresAt) : DEFAULT_CHANGED_AT;
+        String safeRemindedAt = StringUtils.hasText(remindedAt) ? escapeHtml(remindedAt) : DEFAULT_CHANGED_AT;
+        String safeSubscriptionId = subscriptionId == null ? "-" : String.valueOf(subscriptionId);
+
+        return "<html><body style='margin:0;padding:0;background:#f8fafc;font-family:Segoe UI,Arial,sans-serif;color:#0f172a;'>"
+                + "<table role='presentation' width='100%' cellspacing='0' cellpadding='0' style='padding:24px 0;'>"
+                + "<tr><td align='center'>"
+                + "<table role='presentation' width='640' cellspacing='0' cellpadding='0' style='background:#ffffff;border:1px solid #e2e8f0;border-radius:16px;overflow:hidden;'>"
+                + "<tr><td style='padding:18px 24px;background:linear-gradient(120deg,#0f172a,#1e293b);color:#ffffff;'>"
+                + "<div style='font-size:20px;font-weight:700;letter-spacing:0.3px;'>ExamBank</div>"
+                + "<div style='margin-top:6px;font-size:13px;opacity:0.85;'>Thong bao nhac han Premium</div>"
+                + "</td></tr>"
+                + "<tr><td style='padding:24px;'>"
+                + "<h2 style='margin:0 0 12px 0;font-size:22px;color:#b45309;'>Goi Premium sap het han</h2>"
+                + "<p style='margin:0 0 12px 0;font-size:14px;line-height:1.6;'>Xin chao <strong>" + safeName
+                + "</strong>, goi Premium cua ban se het han trong 3 ngay toi. Vui long gia han de duy tri quyen loi.</p>"
+                + "<div style='margin:16px 0;padding:14px 16px;background:#fffbeb;border:1px solid #fcd34d;border-radius:10px;'>"
+                + "<div style='font-size:13px;margin-bottom:8px;'><strong>Subscription ID:</strong> "
+                + safeSubscriptionId + "</div>"
+                + "<div style='font-size:13px;margin-bottom:8px;'><strong>Goi:</strong> " + safePlanName + "</div>"
+                + "<div style='font-size:13px;margin-bottom:8px;'><strong>So tien:</strong> " + safePrice + "</div>"
+                + "<div style='font-size:13px;margin-bottom:8px;'><strong>Het han luc:</strong> " + safeExpiresAt
+                + "</div>"
+                + "<div style='font-size:13px;'><strong>Thong bao gui luc:</strong> " + safeRemindedAt + "</div>"
+                + "</div>"
+                + "<p style='margin:0;font-size:13px;line-height:1.6;color:#334155;'>Truy cap trang quan ly goi de gia han ngay khi can.</p>"
+                + "</td></tr>"
+                + "<tr><td style='padding:14px 24px;background:#f8fafc;font-size:12px;color:#64748b;'>Email tu dong tu ExamBank Notification Service.</td></tr>"
+                + "</table></td></tr></table></body></html>";
+    }
+
+    private boolean isApprovedDecision(String decision) {
+        return DECISION_APPROVED.equalsIgnoreCase(decision);
+    }
+
+    private boolean isCancelledDecision(String decision) {
+        return DECISION_CANCELLED.equalsIgnoreCase(decision);
+    }
+
+    private String resolveReviewedSubject(String decision) {
+        if (isApprovedDecision(decision)) {
+            return "ExamBank - Yeu cau Premium cua ban da duoc duyet";
+        }
+        if (isCancelledDecision(decision)) {
+            return "ExamBank - Goi Premium cua ban da bi huy";
+        }
+        return "ExamBank - Yeu cau Premium cua ban da bi tu choi";
+    }
+
+    private String resolveDecisionLabel(String decision) {
+        if (isApprovedDecision(decision)) {
+            return DECISION_APPROVED;
+        }
+        if (isCancelledDecision(decision)) {
+            return DECISION_CANCELLED;
+        }
+        if (DECISION_REJECTED.equalsIgnoreCase(decision)) {
+            return DECISION_REJECTED;
+        }
+        return StringUtils.hasText(decision) ? decision.trim().toUpperCase() : "UNKNOWN";
     }
 
     private String escapeHtml(String value) {

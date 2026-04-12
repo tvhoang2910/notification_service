@@ -39,6 +39,9 @@ public class RabbitMQConfig {
     @Value("${auth.notification.email-subscription-reviewed-routing-key}")
     private String emailSubscriptionReviewedRoutingKey;
 
+    @Value("${auth.notification.email-subscription-expiry-reminder-routing-key}")
+    private String emailSubscriptionExpiryReminderRoutingKey;
+
     @Value("${auth.notification.email-queue}")
     private String emailQueue;
 
@@ -53,6 +56,9 @@ public class RabbitMQConfig {
 
     @Value("${auth.notification.email-subscription-reviewed-queue}")
     private String emailSubscriptionReviewedQueue;
+
+    @Value("${auth.notification.email-subscription-expiry-reminder-queue}")
+    private String emailSubscriptionExpiryReminderQueue;
 
     @Value("${auth.notification.email-dead-letter-exchange}")
     private String emailDeadLetterExchange;
@@ -72,6 +78,9 @@ public class RabbitMQConfig {
     @Value("${auth.notification.email-subscription-reviewed-dead-letter-routing-key}")
     private String emailSubscriptionReviewedDeadLetterRoutingKey;
 
+    @Value("${auth.notification.email-subscription-expiry-reminder-dead-letter-routing-key}")
+    private String emailSubscriptionExpiryReminderDeadLetterRoutingKey;
+
     @Value("${auth.notification.email-dead-letter-queue}")
     private String emailDeadLetterQueue;
 
@@ -87,6 +96,9 @@ public class RabbitMQConfig {
     @Value("${auth.notification.email-subscription-reviewed-dead-letter-queue}")
     private String emailSubscriptionReviewedDeadLetterQueue;
 
+    @Value("${auth.notification.email-subscription-expiry-reminder-dead-letter-queue}")
+    private String emailSubscriptionExpiryReminderDeadLetterQueue;
+
     @Value("${auth.notification.listener.auto-startup:true}")
     private boolean listenerAutoStartup;
 
@@ -96,11 +108,17 @@ public class RabbitMQConfig {
     @Value("${auth.notification.web-push-subscription-reviewed-routing-key}")
     private String webPushSubscriptionReviewedRoutingKey;
 
+    @Value("${auth.notification.web-push-subscription-expiry-reminder-routing-key}")
+    private String webPushSubscriptionExpiryReminderRoutingKey;
+
     @Value("${auth.notification.web-push-subscription-review-queue}")
     private String webPushSubscriptionReviewQueue;
 
     @Value("${auth.notification.web-push-subscription-reviewed-queue}")
     private String webPushSubscriptionReviewedQueue;
+
+    @Value("${auth.notification.web-push-subscription-expiry-reminder-queue}")
+    private String webPushSubscriptionExpiryReminderQueue;
 
     @Value("${auth.notification.admin-alert-routing-key}")
     private String adminAlertRoutingKey;
@@ -184,6 +202,14 @@ public class RabbitMQConfig {
     }
 
     @Bean
+    public Queue subscriptionExpiryReminderQueue() {
+        Map<String, Object> arguments = new HashMap<>();
+        arguments.put(X_DEAD_LETTER_EXCHANGE, emailDeadLetterExchange);
+        arguments.put(X_DEAD_LETTER_ROUTING_KEY, emailSubscriptionExpiryReminderDeadLetterRoutingKey);
+        return new Queue(emailSubscriptionExpiryReminderQueue, true, false, false, arguments);
+    }
+
+    @Bean
     public Queue accountLockedDeadLetterQueue() {
         return new Queue(emailAccountLockedDeadLetterQueue, true);
     }
@@ -201,6 +227,11 @@ public class RabbitMQConfig {
     @Bean
     public Queue subscriptionReviewedDeadLetterQueue() {
         return new Queue(emailSubscriptionReviewedDeadLetterQueue, true);
+    }
+
+    @Bean
+    public Queue subscriptionExpiryReminderDeadLetterQueue() {
+        return new Queue(emailSubscriptionExpiryReminderDeadLetterQueue, true);
     }
 
     @Bean
@@ -248,6 +279,14 @@ public class RabbitMQConfig {
     }
 
     @Bean
+    public Binding subscriptionExpiryReminderBinding(Queue subscriptionExpiryReminderQueue,
+            TopicExchange notificationTopicExchange) {
+        return BindingBuilder.bind(subscriptionExpiryReminderQueue)
+                .to(notificationTopicExchange)
+                .with(emailSubscriptionExpiryReminderRoutingKey);
+    }
+
+    @Bean
     public Binding accountLockedDeadLetterBinding(Queue accountLockedDeadLetterQueue,
             TopicExchange emailDeadLetterTopicExchange) {
         return BindingBuilder.bind(accountLockedDeadLetterQueue)
@@ -280,6 +319,14 @@ public class RabbitMQConfig {
     }
 
     @Bean
+    public Binding subscriptionExpiryReminderDeadLetterBinding(Queue subscriptionExpiryReminderDeadLetterQueue,
+            TopicExchange emailDeadLetterTopicExchange) {
+        return BindingBuilder.bind(subscriptionExpiryReminderDeadLetterQueue)
+                .to(emailDeadLetterTopicExchange)
+                .with(emailSubscriptionExpiryReminderDeadLetterRoutingKey);
+    }
+
+    @Bean
     public Queue webPushReviewQueue() {
         return new Queue(webPushSubscriptionReviewQueue, true);
     }
@@ -287,6 +334,11 @@ public class RabbitMQConfig {
     @Bean
     public Queue webPushReviewedQueue() {
         return new Queue(webPushSubscriptionReviewedQueue, true);
+    }
+
+    @Bean
+    public Queue webPushExpiryReminderQueue() {
+        return new Queue(webPushSubscriptionExpiryReminderQueue, true);
     }
 
     @Bean
@@ -305,6 +357,15 @@ public class RabbitMQConfig {
         return BindingBuilder.bind(webPushReviewedQueue)
                 .to(notificationTopicExchange)
                 .with(webPushSubscriptionReviewedRoutingKey);
+    }
+
+    @Bean
+    public Binding webPushSubscriptionExpiryReminderBinding(
+            Queue webPushExpiryReminderQueue,
+            TopicExchange notificationTopicExchange) {
+        return BindingBuilder.bind(webPushExpiryReminderQueue)
+                .to(notificationTopicExchange)
+                .with(webPushSubscriptionExpiryReminderRoutingKey);
     }
 
     @Bean

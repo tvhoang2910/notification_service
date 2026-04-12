@@ -2,6 +2,7 @@ package com.exam_bank.notification_service.consumer;
 
 import com.exam_bank.notification_service.dto.AdminAlertMessage;
 import com.exam_bank.notification_service.dto.PushSubscription;
+import com.exam_bank.notification_service.dto.SubscriptionExpiryReminderMessage;
 import com.exam_bank.notification_service.dto.SubscriptionReviewRequestedMessage;
 import com.exam_bank.notification_service.dto.SubscriptionReviewedMessage;
 import com.exam_bank.notification_service.service.PushSubscriptionProjectionService;
@@ -77,8 +78,47 @@ public class WebPushConsumer {
             return;
         }
 
-        String title = "Yêu cầu Premium của bạn đã được duyệt";
-        String body = message.getDecision() + ": " + message.getPlanName();
+        String decision = message.getDecision() == null ? "" : message.getDecision().trim().toUpperCase(Locale.ROOT);
+        String title;
+        String body;
+        if ("APPROVED".equals(decision)) {
+            title = "Yeu cau Premium cua ban da duoc duyet";
+            body = "Da duyet: " + message.getPlanName();
+        } else if ("CANCELLED".equals(decision)) {
+            title = "Goi Premium cua ban da bi huy";
+            body = "Da huy boi quan tri vien: " + message.getPlanName();
+        } else {
+            title = "Yeu cau Premium cua ban da bi tu choi";
+            body = "Khong duoc duyet: " + message.getPlanName();
+        }
+        String payload = String.format(
+                "{\"title\":\"%s\",\"body\":\"%s\",\"url\":\"/subscription/requests\"}",
+                escapeJson(title), escapeJson(body));
+
+        for (PushSubscription sub : subscriptions) {
+            sendPush(sub, payload, "userId:" + message.getSubscriberUserId());
+        }
+    }
+
+    @RabbitListener(queues = "${auth.notification.web-push-subscription-expiry-reminder-queue}", containerFactory = "rabbitListenerContainerFactory")
+    public void handleExpiryReminder(SubscriptionExpiryReminderMessage message) {
+        if (message == null || message.getSubscriberUserId() == null) {
+            throw new AmqpRejectAndDontRequeueException("Invalid webpush subscription-expiry-reminder payload");
+        }
+
+        log.info("Processing web-push for expiry-reminder: subscriptionId={}, subscriberUserId={}",
+                message.getSubscriptionId(), message.getSubscriberUserId());
+
+        List<PushSubscription> subscriptions = fetchSubscriptions(message.getSubscriberUserId());
+        if (subscriptions.isEmpty()) {
+            log.info("No active push subscriptions for subscriberUserId={}", message.getSubscriberUserId());
+            return;
+        }
+
+        String title = "Goi Premium sap het han";
+        String body = String.format("%s se het han vao %s",
+                message.getPlanName() == null ? "Goi Premium" : message.getPlanName(),
+                message.getExpiresAt() == null ? "soon" : message.getExpiresAt());
         String payload = String.format(
                 "{\"title\":\"%s\",\"body\":\"%s\",\"url\":\"/subscription/requests\"}",
                 escapeJson(title), escapeJson(body));
