@@ -18,6 +18,7 @@ import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
@@ -165,12 +166,99 @@ public class WebPushConsumer {
     }
 
     private String buildPayload(AdminAlertMessage message) {
+        String type = message.getType() != null ? message.getType().trim().toUpperCase(Locale.ROOT) : "";
+        if ("ACHIEVEMENT_UNLOCKED".equals(type)) {
+            return buildAchievementUnlockedPayload(message);
+        }
+        if ("STREAK_QUALIFIED".equals(type)) {
+            return buildStreakQualifiedPayload(message);
+        }
+
         String url = message.getUrl() != null ? message.getUrl() : "/";
         return String.format(
                 "{\"title\":\"%s\",\"body\":\"%s\",\"url\":\"%s\",\"tag\":\"admin-alert\"}",
                 escapeJson(message.getTitle()),
                 escapeJson(message.getBody()),
                 escapeJson(url));
+    }
+
+    private String buildAchievementUnlockedPayload(AdminAlertMessage message) {
+        String title = "Bạn đã đạt thành tựu mới";
+        List<String> names = extractAchievementNames(message.getMetadata());
+        String body;
+        if (!names.isEmpty()) {
+            body = names.size() == 1
+                    ? "Chúc mừng! Bạn vừa mở khóa: " + names.getFirst()
+                    : "Chúc mừng! Bạn vừa mở khóa: " + String.join(", ", names);
+        } else {
+            body = message.getBody() != null && !message.getBody().isBlank()
+                    ? message.getBody()
+                    : "Bạn vừa mở khóa thêm thành tựu học tập.";
+        }
+
+        return String.format(
+                "{\"title\":\"%s\",\"body\":\"%s\",\"url\":\"%s\",\"tag\":\"achievement-unlocked\"}",
+                escapeJson(title),
+                escapeJson(body),
+                "/gamification");
+    }
+
+    private String buildStreakQualifiedPayload(AdminAlertMessage message) {
+        int streakDays = parsePositiveInt(message.getMetadata() != null ? message.getMetadata().get("streakDays") : null);
+        int todayStudyMinutes = parsePositiveInt(
+                message.getMetadata() != null ? message.getMetadata().get("todayStudyMinutes") : null);
+
+        String title = "Streak của bạn vừa tăng";
+        String body;
+        if (streakDays > 0 && todayStudyMinutes > 0) {
+            body = String.format("Bạn đã giữ streak %d ngày liên tiếp (%d phút hôm nay).", streakDays,
+                    todayStudyMinutes);
+        } else if (streakDays > 0) {
+            body = String.format("Bạn đã giữ streak %d ngày liên tiếp. Giữ phong độ nhé!", streakDays);
+        } else {
+            body = "Bạn vừa hoàn thành mục tiêu học hôm nay. Tiếp tục giữ nhịp nhé!";
+        }
+
+        return String.format(
+                "{\"title\":\"%s\",\"body\":\"%s\",\"url\":\"%s\",\"tag\":\"streak-qualified\"}",
+                escapeJson(title),
+                escapeJson(body),
+                "/gamification");
+    }
+
+    private List<String> extractAchievementNames(Map<String, Object> metadata) {
+        if (metadata == null || metadata.isEmpty()) {
+            return List.of();
+        }
+
+        Object rawNames = metadata.get("achievementNames");
+        if (!(rawNames instanceof Collection<?> rawCollection) || rawCollection.isEmpty()) {
+            return List.of();
+        }
+
+        return rawCollection.stream()
+                .filter(item -> item != null)
+                .map(String::valueOf)
+                .map(String::trim)
+                .filter(item -> !item.isBlank())
+                .distinct()
+                .toList();
+    }
+
+    private int parsePositiveInt(Object raw) {
+        if (raw instanceof Number number) {
+            int value = number.intValue();
+            return value > 0 ? value : 0;
+        }
+        if (raw instanceof String text) {
+            try {
+                int value = Integer.parseInt(text.trim());
+                return value > 0 ? value : 0;
+            } catch (NumberFormatException ignored) {
+                return 0;
+            }
+        }
+        return 0;
     }
 
     private List<PushSubscription> fetchSubscriptionsByRole(String role) {
