@@ -70,7 +70,7 @@ NOTIFICATION_EMAIL_FROM=noreply@example.com
 
 VAPID_PUBLIC_KEY=<public-vapid-key>
 VAPID_PRIVATE_KEY=<private-vapid-key>
-NOTIFICATION_INTERNAL_TOKEN=change-me-secret
+NOTIFICATION_INTERNAL_TOKEN=<set-in-env>
 AUTH_SERVICE_BASE_URL=http://localhost:8080
 ```
 

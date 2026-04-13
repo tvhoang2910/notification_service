@@ -6,7 +6,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.amqp.AmqpRejectAndDontRequeueException;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
-import org.springframework.mail.MailSendException;
+import org.springframework.mail.MailException;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
@@ -42,7 +42,7 @@ public class SubscriptionReviewRequestedConsumer {
                     message.getBillImageUrl(),
                     message.getSubmittedAt());
             log.info("Queued subscription-review-requested email delivery to {}", message.getReviewerEmail());
-        } catch (MailSendException ex) {
+        } catch (MailException ex) {
             throw new AmqpRejectAndDontRequeueException("SMTP send failed, routed to DLQ", ex);
         }
     }

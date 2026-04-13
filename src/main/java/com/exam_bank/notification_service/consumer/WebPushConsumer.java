@@ -15,6 +15,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.amqp.AmqpRejectAndDontRequeueException;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
@@ -26,6 +27,7 @@ import java.util.Map;
 import java.util.Set;
 
 @Component
+@ConditionalOnBean(PushService.class)
 public class WebPushConsumer {
 
     private static final Logger log = LoggerFactory.getLogger(WebPushConsumer.class);
@@ -204,7 +206,8 @@ public class WebPushConsumer {
     }
 
     private String buildStreakQualifiedPayload(AdminAlertMessage message) {
-        int streakDays = parsePositiveInt(message.getMetadata() != null ? message.getMetadata().get("streakDays") : null);
+        int streakDays = parsePositiveInt(
+                message.getMetadata() != null ? message.getMetadata().get("streakDays") : null);
         int todayStudyMinutes = parsePositiveInt(
                 message.getMetadata() != null ? message.getMetadata().get("todayStudyMinutes") : null);
 

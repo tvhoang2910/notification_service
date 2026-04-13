@@ -3,6 +3,7 @@ package com.exam_bank.notification_service.config;
 import nl.martijndwars.webpush.PushService;
 import org.bouncycastle.jce.provider.BouncyCastleProvider;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.slf4j.Logger;
@@ -31,6 +32,7 @@ public class WebPushConfig {
     private String fallbackEmailFrom;
 
     @Bean
+    @ConditionalOnExpression("T(org.springframework.util.StringUtils).hasText('${notification.vapid.public-key:}') and T(org.springframework.util.StringUtils).hasText('${notification.vapid.private-key:}')")
     public PushService pushService() throws Exception {
         ensureBouncyCastleProvider();
         return new PushService(vapidPublicKey, vapidPrivateKey, resolveVapidSubject());
