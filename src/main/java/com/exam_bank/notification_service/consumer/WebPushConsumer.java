@@ -85,17 +85,17 @@ public class WebPushConsumer {
         String title;
         String body;
         if ("APPROVED".equals(decision)) {
-            title = "Yeu cau Premium cua ban da duoc duyet";
-            body = "Da duyet: " + message.getPlanName();
+            title = "Yêu cầu Premium của bạn đã được duyệt";
+            body = "Đã duyệt: " + message.getPlanName();
         } else if ("CANCELLED".equals(decision)) {
-            title = "Goi Premium cua ban da bi huy";
-            body = "Da huy boi quan tri vien: " + message.getPlanName();
+            title = "Gói Premium của bạn đã bị hủy";
+            body = "Đã hủy bởi quản trị viên: " + message.getPlanName();
         } else {
-            title = "Yeu cau Premium cua ban da bi tu choi";
-            body = "Khong duoc duyet: " + message.getPlanName();
+            title = "Yêu cầu Premium của bạn đã bị từ chối";
+            body = "Không được duyệt: " + message.getPlanName();
         }
         String payload = String.format(
-                "{\"title\":\"%s\",\"body\":\"%s\",\"url\":\"/subscription/requests\"}",
+                "{\"title\":\"%s\",\"body\":\"%s\",\"url\":\"/dashboard/subscription-payments\"}",
                 escapeJson(title), escapeJson(body));
 
         for (PushSubscription sub : subscriptions) {
@@ -118,12 +118,12 @@ public class WebPushConsumer {
             return;
         }
 
-        String title = "Goi Premium sap het han";
-        String body = String.format("%s se het han vao %s",
-                message.getPlanName() == null ? "Goi Premium" : message.getPlanName(),
+        String title = "Gói Premium sắp hết hạn";
+        String body = String.format("%s sẽ hết hạn vào %s",
+                message.getPlanName() == null ? "Gói Premium" : message.getPlanName(),
                 message.getExpiresAt() == null ? "soon" : message.getExpiresAt());
         String payload = String.format(
-                "{\"title\":\"%s\",\"body\":\"%s\",\"url\":\"/subscription/requests\"}",
+                "{\"title\":\"%s\",\"body\":\"%s\",\"url\":\"/dashboard/subscription-payments\"}",
                 escapeJson(title), escapeJson(body));
 
         for (PushSubscription sub : subscriptions) {

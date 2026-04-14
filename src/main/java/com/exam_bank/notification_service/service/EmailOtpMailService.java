@@ -63,7 +63,7 @@ public class EmailOtpMailService {
             MimeMessage mimeMessage = javaMailSender.createMimeMessage();
             MimeMessageHelper helper = new MimeMessageHelper(mimeMessage, true, "UTF-8");
             helper.setTo(toEmail);
-            helper.setSubject("Thong bao khoa tai khoan ExamBank");
+            helper.setSubject("Thông báo khóa tài khoản ExamBank");
             helper.setText(buildAccountLockedHtml(fullName, reason, changedBy, changedAt), true);
             if (StringUtils.hasText(fromAddress)) {
                 helper.setFrom(fromAddress);
@@ -83,7 +83,7 @@ public class EmailOtpMailService {
             MimeMessage mimeMessage = javaMailSender.createMimeMessage();
             MimeMessageHelper helper = new MimeMessageHelper(mimeMessage, true, "UTF-8");
             helper.setTo(toEmail);
-            helper.setSubject("Thong bao mo khoa tai khoan ExamBank");
+            helper.setSubject("Thông báo mở khóa tài khoản ExamBank");
             helper.setText(buildAccountUnlockedHtml(fullName, reason, changedBy, changedAt), true);
             if (StringUtils.hasText(fromAddress)) {
                 helper.setFrom(fromAddress);
@@ -101,7 +101,7 @@ public class EmailOtpMailService {
             String changedAt) {
         SimpleMailMessage message = new SimpleMailMessage();
         message.setTo(toEmail);
-        message.setSubject("Thong bao khoa tai khoan ExamBank");
+        message.setSubject("Thông báo khóa tài khoản ExamBank");
         message.setText(buildAccountLockedBody(fullName, reason, changedBy, changedAt));
 
         if (StringUtils.hasText(fromAddress)) {
@@ -116,7 +116,7 @@ public class EmailOtpMailService {
             String changedAt) {
         SimpleMailMessage message = new SimpleMailMessage();
         message.setTo(toEmail);
-        message.setSubject("Thong bao mo khoa tai khoan ExamBank");
+        message.setSubject("Thông báo mở khóa tài khoản ExamBank");
         message.setText(buildAccountUnlockedBody(fullName, reason, changedBy, changedAt));
 
         if (StringUtils.hasText(fromAddress)) {
@@ -153,21 +153,21 @@ public class EmailOtpMailService {
                 + "<table role='presentation' width='640' cellspacing='0' cellpadding='0' style='background:#ffffff;border:1px solid #e2e8f0;border-radius:16px;overflow:hidden;'>"
                 + "<tr><td style='padding:18px 24px;background:linear-gradient(120deg,#0f172a,#1e293b);color:#ffffff;'>"
                 + "<div style='font-size:20px;font-weight:700;letter-spacing:0.3px;'>ExamBank</div>"
-                + "<div style='margin-top:6px;font-size:13px;opacity:0.85;'>Thong bao he thong tai khoan</div>"
+                + "<div style='margin-top:6px;font-size:13px;opacity:0.85;'>Thông báo hệ thống tài khoản</div>"
                 + "</td></tr>"
                 + "<tr><td style='padding:24px;'>"
-                + "<h2 style='margin:0 0 12px 0;font-size:22px;color:#b91c1c;'>Tai khoan cua ban da bi khoa</h2>"
-                + "<p style='margin:0 0 12px 0;font-size:14px;line-height:1.6;'>Xin chao <strong>" + safeName
-                + "</strong>, tai khoan cua ban da bi khoa boi quan tri vien.</p>"
+                + "<h2 style='margin:0 0 12px 0;font-size:22px;color:#b91c1c;'>Tài khoản của bạn đã bị khóa</h2>"
+                + "<p style='margin:0 0 12px 0;font-size:14px;line-height:1.6;'>Xin chào <strong>" + safeName
+                + "</strong>, tài khoản của bạn đã bị khóa bởi quản trị viên.</p>"
                 + "<div style='margin:16px 0;padding:14px 16px;background:#fef2f2;border:1px solid #fecaca;border-radius:10px;'>"
-                + "<div style='font-size:13px;margin-bottom:8px;'><strong>Ly do:</strong> " + safeReason + "</div>"
-                + "<div style='font-size:13px;margin-bottom:8px;'><strong>Nguoi thao tac:</strong> " + safeChangedBy
+                + "<div style='font-size:13px;margin-bottom:8px;'><strong>Lý do:</strong> " + safeReason + "</div>"
+                + "<div style='font-size:13px;margin-bottom:8px;'><strong>Người thao tác:</strong> " + safeChangedBy
                 + "</div>"
-                + "<div style='font-size:13px;'><strong>Thoi diem:</strong> " + safeChangedAt + "</div>"
+                + "<div style='font-size:13px;'><strong>Thời điểm:</strong> " + safeChangedAt + "</div>"
                 + "</div>"
-                + "<p style='margin:0;font-size:13px;line-height:1.6;color:#334155;'>Neu ban can ho tro hoac cho rang day la nham lan, vui long lien he bo phan van hanh.</p>"
+                + "<p style='margin:0;font-size:13px;line-height:1.6;color:#334155;'>Nếu bạn cần hỗ trợ hoặc cho rằng đây là nhầm lẫn, vui lòng liên hệ bộ phận vận hành.</p>"
                 + "</td></tr>"
-                + "<tr><td style='padding:14px 24px;background:#f8fafc;font-size:12px;color:#64748b;'>Email tu dong tu ExamBank Notification Service.</td></tr>"
+                + "<tr><td style='padding:14px 24px;background:#f8fafc;font-size:12px;color:#64748b;'>Email tự động từ ExamBank Notification Service.</td></tr>"
                 + "</table></td></tr></table></body></html>";
     }
 
@@ -197,21 +197,21 @@ public class EmailOtpMailService {
                 + "<table role='presentation' width='640' cellspacing='0' cellpadding='0' style='background:#ffffff;border:1px solid #e2e8f0;border-radius:16px;overflow:hidden;'>"
                 + "<tr><td style='padding:18px 24px;background:linear-gradient(120deg,#0f172a,#1e293b);color:#ffffff;'>"
                 + "<div style='font-size:20px;font-weight:700;letter-spacing:0.3px;'>ExamBank</div>"
-                + "<div style='margin-top:6px;font-size:13px;opacity:0.85;'>Thong bao he thong tai khoan</div>"
+                + "<div style='margin-top:6px;font-size:13px;opacity:0.85;'>Thông báo hệ thống tài khoản</div>"
                 + "</td></tr>"
                 + "<tr><td style='padding:24px;'>"
-                + "<h2 style='margin:0 0 12px 0;font-size:22px;color:#15803d;'>Tai khoan cua ban da duoc mo khoa</h2>"
-                + "<p style='margin:0 0 12px 0;font-size:14px;line-height:1.6;'>Xin chao <strong>" + safeName
-                + "</strong>, tai khoan cua ban da duoc mo khoa boi quan tri vien.</p>"
+                + "<h2 style='margin:0 0 12px 0;font-size:22px;color:#15803d;'>Tài khoản của bạn đã được mở khóa</h2>"
+                + "<p style='margin:0 0 12px 0;font-size:14px;line-height:1.6;'>Xin chào <strong>" + safeName
+                + "</strong>, tài khoản của bạn đã được mở khóa bởi quản trị viên.</p>"
                 + "<div style='margin:16px 0;padding:14px 16px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;'>"
-                + "<div style='font-size:13px;margin-bottom:8px;'><strong>Ly do:</strong> " + safeReason + "</div>"
-                + "<div style='font-size:13px;margin-bottom:8px;'><strong>Nguoi thao tac:</strong> " + safeChangedBy
+                + "<div style='font-size:13px;margin-bottom:8px;'><strong>Lý do:</strong> " + safeReason + "</div>"
+                + "<div style='font-size:13px;margin-bottom:8px;'><strong>Người thao tác:</strong> " + safeChangedBy
                 + "</div>"
-                + "<div style='font-size:13px;'><strong>Thoi diem:</strong> " + safeChangedAt + "</div>"
+                + "<div style='font-size:13px;'><strong>Thời điểm:</strong> " + safeChangedAt + "</div>"
                 + "</div>"
-                + "<p style='margin:0;font-size:13px;line-height:1.6;color:#334155;'>Ban co the dang nhap lai vao ExamBank ngay bay gio.</p>"
+                + "<p style='margin:0;font-size:13px;line-height:1.6;color:#334155;'>Bạn có thể đăng nhập lại vào ExamBank ngay bây giờ.</p>"
                 + "</td></tr>"
-                + "<tr><td style='padding:14px 24px;background:#f8fafc;font-size:12px;color:#64748b;'>Email tu dong tu ExamBank Notification Service.</td></tr>"
+                + "<tr><td style='padding:14px 24px;background:#f8fafc;font-size:12px;color:#64748b;'>Email tự động từ ExamBank Notification Service.</td></tr>"
                 + "</table></td></tr></table></body></html>";
     }
 
@@ -230,7 +230,7 @@ public class EmailOtpMailService {
             MimeMessage mimeMessage = javaMailSender.createMimeMessage();
             MimeMessageHelper helper = new MimeMessageHelper(mimeMessage, true, "UTF-8");
             helper.setTo(reviewerEmail);
-            helper.setSubject("ExamBank - Co yeu cau can duyet thanh toan Premium");
+            helper.setSubject("ExamBank - Có yêu cầu cần duyệt thanh toán Premium");
             helper.setText(buildSubscriptionReviewRequestedHtml(
                     reviewerFullName,
                     subscriptionId,
@@ -277,7 +277,7 @@ public class EmailOtpMailService {
             String submittedAt) {
         SimpleMailMessage message = new SimpleMailMessage();
         message.setTo(reviewerEmail);
-        message.setSubject("ExamBank - Co yeu cau can duyet thanh toan Premium");
+        message.setSubject("ExamBank - Có yêu cầu cần duyệt thanh toán Premium");
 
         String safeReviewerName = StringUtils.hasText(reviewerFullName) ? reviewerFullName : "Reviewer";
         String safeUserName = StringUtils.hasText(userFullName) ? userFullName : "Unknown user";
@@ -289,15 +289,15 @@ public class EmailOtpMailService {
         String safeSubmittedAt = StringUtils.hasText(submittedAt) ? submittedAt : DEFAULT_CHANGED_AT;
 
         message.setText("Hello " + safeReviewerName + ",\n\n"
-                + "Co yeu cau thanh toan Premium can duyet.\n"
+                + "Có yêu cầu thanh toán Premium cần duyệt.\n"
                 + "Subscription ID: " + subscriptionId + "\n"
-                + "Nguoi gui: " + safeUserName + " (" + safeUserEmail + ")\n"
-                + "Goi: " + safePlanName + "\n"
-                + "So tien: " + safePrice + "\n"
-                + "Ma giao dich: " + safeTransactionRef + "\n"
+                + "Người gửi: " + safeUserName + " (" + safeUserEmail + ")\n"
+                + "Gói: " + safePlanName + "\n"
+                + "Số tiền: " + safePrice + "\n"
+                + "Mã giao dịch: " + safeTransactionRef + "\n"
                 + "Bill: " + safeBillImageUrl + "\n"
-                + "Thoi diem gui: " + safeSubmittedAt + "\n\n"
-                + "Vui long truy cap trang duyet thanh toan de xu ly.");
+                + "Thời điểm gửi: " + safeSubmittedAt + "\n\n"
+                + "Vui lòng truy cập trang duyệt thanh toán để xử lý.");
 
         if (StringUtils.hasText(fromAddress)) {
             message.setFrom(fromAddress);
@@ -333,27 +333,27 @@ public class EmailOtpMailService {
                 + "<table role='presentation' width='640' cellspacing='0' cellpadding='0' style='background:#ffffff;border:1px solid #e2e8f0;border-radius:16px;overflow:hidden;'>"
                 + "<tr><td style='padding:18px 24px;background:linear-gradient(120deg,#0f172a,#1e293b);color:#ffffff;'>"
                 + "<div style='font-size:20px;font-weight:700;letter-spacing:0.3px;'>ExamBank</div>"
-                + "<div style='margin-top:6px;font-size:13px;opacity:0.85;'>Thong bao duyet thanh toan Premium</div>"
+                + "<div style='margin-top:6px;font-size:13px;opacity:0.85;'>Thông báo duyệt thanh toán Premium</div>"
                 + "</td></tr>"
                 + "<tr><td style='padding:24px;'>"
-                + "<h2 style='margin:0 0 12px 0;font-size:22px;color:#0369a1;'>Co request can duyet</h2>"
-                + "<p style='margin:0 0 12px 0;font-size:14px;line-height:1.6;'>Xin chao <strong>" + safeReviewerName
-                + "</strong>, he thong vua ghi nhan mot yeu cau thanh toan can ban kiem tra.</p>"
+                + "<h2 style='margin:0 0 12px 0;font-size:22px;color:#0369a1;'>Có yêu cầu cần duyệt</h2>"
+                + "<p style='margin:0 0 12px 0;font-size:14px;line-height:1.6;'>Xin chào <strong>" + safeReviewerName
+                + "</strong>, hệ thống vừa ghi nhận một yêu cầu thanh toán cần bạn kiểm tra.</p>"
                 + "<div style='margin:16px 0;padding:14px 16px;background:#f0f9ff;border:1px solid #bae6fd;border-radius:10px;'>"
                 + "<div style='font-size:13px;margin-bottom:8px;'><strong>Subscription ID:</strong> "
                 + safeSubscriptionId + "</div>"
-                + "<div style='font-size:13px;margin-bottom:8px;'><strong>Nguoi gui:</strong> " + safeUserName + " ("
+                + "<div style='font-size:13px;margin-bottom:8px;'><strong>Người gửi:</strong> " + safeUserName + " ("
                 + safeUserEmail + ")</div>"
-                + "<div style='font-size:13px;margin-bottom:8px;'><strong>Goi:</strong> " + safePlanName + "</div>"
-                + "<div style='font-size:13px;margin-bottom:8px;'><strong>So tien:</strong> " + safePrice + "</div>"
-                + "<div style='font-size:13px;margin-bottom:8px;'><strong>Ma giao dich:</strong> " + safeTransactionRef
+                + "<div style='font-size:13px;margin-bottom:8px;'><strong>Gói:</strong> " + safePlanName + "</div>"
+                + "<div style='font-size:13px;margin-bottom:8px;'><strong>Số tiền:</strong> " + safePrice + "</div>"
+                + "<div style='font-size:13px;margin-bottom:8px;'><strong>Mã giao dịch:</strong> " + safeTransactionRef
                 + "</div>"
                 + "<div style='font-size:13px;margin-bottom:8px;'><strong>Bill:</strong> " + safeBillImageUrl + "</div>"
-                + "<div style='font-size:13px;'><strong>Thoi diem gui:</strong> " + safeSubmittedAt + "</div>"
+                + "<div style='font-size:13px;'><strong>Thời điểm gửi:</strong> " + safeSubmittedAt + "</div>"
                 + "</div>"
-                + "<p style='margin:0;font-size:13px;line-height:1.6;color:#334155;'>Vui long truy cap trang duyet thanh toan de xu ly request nay.</p>"
+                + "<p style='margin:0;font-size:13px;line-height:1.6;color:#334155;'>Vui lòng truy cập trang duyệt thanh toán để xử lý yêu cầu này.</p>"
                 + "</td></tr>"
-                + "<tr><td style='padding:14px 24px;background:#f8fafc;font-size:12px;color:#64748b;'>Email tu dong tu ExamBank Notification Service.</td></tr>"
+                + "<tr><td style='padding:14px 24px;background:#f8fafc;font-size:12px;color:#64748b;'>Email tự động từ ExamBank Notification Service.</td></tr>"
                 + "</table></td></tr></table></body></html>";
     }
 
@@ -428,24 +428,24 @@ public class EmailOtpMailService {
         boolean cancelled = isCancelledDecision(decision);
         String safeDecision = resolveDecisionLabel(decision);
         String safeReviewedBy = StringUtils.hasText(reviewedBy) ? reviewedBy : DEFAULT_CHANGED_BY;
-        String safeReviewNote = StringUtils.hasText(reviewNote) ? reviewNote : "Khong co ghi chu";
+        String safeReviewNote = StringUtils.hasText(reviewNote) ? reviewNote : "Không có ghi chú";
         String safeReviewedAt = StringUtils.hasText(reviewedAt) ? reviewedAt : DEFAULT_CHANGED_AT;
         String headline = approved
-                ? "Yeu cau Premium cua ban da duoc duyet."
+                ? "Yêu cầu Premium của bạn đã được duyệt."
                 : cancelled
-                        ? "Goi Premium cua ban da bi huy boi quan tri vien."
-                        : "Yeu cau Premium cua ban da bi tu choi.";
+                        ? "Gói Premium của bạn đã bị hủy bởi quản trị viên."
+                        : "Yêu cầu Premium của bạn đã bị từ chối.";
 
         message.setText("Hello " + safeName + ",\n\n"
                 + headline + "\n"
                 + "Subscription ID: " + subscriptionId + "\n"
-                + "Goi: " + safePlanName + "\n"
-                + "So tien: " + safePrice + "\n"
-                + "Ket qua: " + safeDecision + "\n"
-                + "Nguoi duyet: " + safeReviewedBy + "\n"
-                + "Ghi chu: " + safeReviewNote + "\n"
-                + "Thoi diem duyet: " + safeReviewedAt + "\n\n"
-                + "Vui long dang nhap ExamBank de xem chi tiet.");
+                + "Gói: " + safePlanName + "\n"
+                + "Số tiền: " + safePrice + "\n"
+                + "Kết quả: " + safeDecision + "\n"
+                + "Người duyệt: " + safeReviewedBy + "\n"
+                + "Ghi chú: " + safeReviewNote + "\n"
+                + "Thời điểm duyệt: " + safeReviewedAt + "\n\n"
+                + "Vui lòng đăng nhập ExamBank để xem chi tiết.");
 
         if (StringUtils.hasText(fromAddress)) {
             message.setFrom(fromAddress);
@@ -471,24 +471,24 @@ public class EmailOtpMailService {
         String safePrice = purchasedPrice == null ? "N/A" : escapeHtml(purchasedPrice.toPlainString());
         String safeDecision = escapeHtml(resolveDecisionLabel(decision));
         String safeReviewedBy = StringUtils.hasText(reviewedBy) ? escapeHtml(reviewedBy) : DEFAULT_CHANGED_BY;
-        String safeReviewNote = StringUtils.hasText(reviewNote) ? escapeHtml(reviewNote) : "Khong co ghi chu";
+        String safeReviewNote = StringUtils.hasText(reviewNote) ? escapeHtml(reviewNote) : "Không có ghi chú";
         String safeReviewedAt = StringUtils.hasText(reviewedAt) ? escapeHtml(reviewedAt) : DEFAULT_CHANGED_AT;
         String safeSubscriptionId = subscriptionId == null ? "-" : String.valueOf(subscriptionId);
         String toneColor = approved ? "#15803d" : cancelled ? "#b45309" : "#b91c1c";
         String boxBackground = approved ? "#f0fdf4" : cancelled ? "#fffbeb" : "#fef2f2";
         String boxBorder = approved ? "#bbf7d0" : cancelled ? "#fcd34d" : "#fecaca";
         String headline = approved
-                ? "Yeu cau cua ban da duoc duyet"
+                ? "Yêu cầu của bạn đã được duyệt"
                 : cancelled
-                        ? "Goi Premium cua ban da bi huy"
-                        : "Yeu cau cua ban da bi tu choi";
+                        ? "Gói Premium của bạn đã bị hủy"
+                        : "Yêu cầu của bạn đã bị từ chối";
         String intro = approved
-                ? "Xin chao <strong>" + safeName + "</strong>, yeu cau Premium cua ban vua duoc chap thuan."
+                ? "Xin chào <strong>" + safeName + "</strong>, yêu cầu Premium của bạn vừa được chấp thuận."
                 : cancelled
-                        ? "Xin chao <strong>" + safeName
-                                + "</strong>, goi Premium hien tai cua ban da bi huy boi quan tri vien."
-                        : "Xin chao <strong>" + safeName
-                                + "</strong>, yeu cau Premium cua ban da bi tu choi sau khi xem xet.";
+                        ? "Xin chào <strong>" + safeName
+                                + "</strong>, gói Premium hiện tại của bạn đã bị hủy bởi quản trị viên."
+                        : "Xin chào <strong>" + safeName
+                                + "</strong>, yêu cầu Premium của bạn đã bị từ chối sau khi xem xét.";
 
         return "<html><body style='margin:0;padding:0;background:#f8fafc;font-family:Segoe UI,Arial,sans-serif;color:#0f172a;'>"
                 + "<table role='presentation' width='100%' cellspacing='0' cellpadding='0' style='padding:24px 0;'>"
@@ -496,7 +496,7 @@ public class EmailOtpMailService {
                 + "<table role='presentation' width='640' cellspacing='0' cellpadding='0' style='background:#ffffff;border:1px solid #e2e8f0;border-radius:16px;overflow:hidden;'>"
                 + "<tr><td style='padding:18px 24px;background:linear-gradient(120deg,#0f172a,#1e293b);color:#ffffff;'>"
                 + "<div style='font-size:20px;font-weight:700;letter-spacing:0.3px;'>ExamBank</div>"
-                + "<div style='margin-top:6px;font-size:13px;opacity:0.85;'>Ket qua duyet thanh toan Premium</div>"
+                + "<div style='margin-top:6px;font-size:13px;opacity:0.85;'>Kết quả duyệt thanh toán Premium</div>"
                 + "</td></tr>"
                 + "<tr><td style='padding:24px;'>"
                 + "<h2 style='margin:0 0 12px 0;font-size:22px;color:" + toneColor
@@ -506,18 +506,18 @@ public class EmailOtpMailService {
                 + ";border:1px solid " + boxBorder + ";border-radius:10px;'>"
                 + "<div style='font-size:13px;margin-bottom:8px;'><strong>Subscription ID:</strong> "
                 + safeSubscriptionId + "</div>"
-                + "<div style='font-size:13px;margin-bottom:8px;'><strong>Goi:</strong> " + safePlanName + "</div>"
-                + "<div style='font-size:13px;margin-bottom:8px;'><strong>So tien:</strong> " + safePrice + "</div>"
-                + "<div style='font-size:13px;margin-bottom:8px;'><strong>Ket qua:</strong> " + safeDecision + "</div>"
-                + "<div style='font-size:13px;margin-bottom:8px;'><strong>Nguoi duyet:</strong> " + safeReviewedBy
+                + "<div style='font-size:13px;margin-bottom:8px;'><strong>Gói:</strong> " + safePlanName + "</div>"
+                + "<div style='font-size:13px;margin-bottom:8px;'><strong>Số tiền:</strong> " + safePrice + "</div>"
+                + "<div style='font-size:13px;margin-bottom:8px;'><strong>Kết quả:</strong> " + safeDecision + "</div>"
+                + "<div style='font-size:13px;margin-bottom:8px;'><strong>Người duyệt:</strong> " + safeReviewedBy
                 + "</div>"
-                + "<div style='font-size:13px;margin-bottom:8px;'><strong>Ghi chu:</strong> " + safeReviewNote
+                + "<div style='font-size:13px;margin-bottom:8px;'><strong>Ghi chú:</strong> " + safeReviewNote
                 + "</div>"
-                + "<div style='font-size:13px;'><strong>Thoi diem duyet:</strong> " + safeReviewedAt + "</div>"
+                + "<div style='font-size:13px;'><strong>Thời điểm duyệt:</strong> " + safeReviewedAt + "</div>"
                 + "</div>"
-                + "<p style='margin:0;font-size:13px;line-height:1.6;color:#334155;'>Vui long dang nhap ExamBank de xem thong tin chi tiet va cac hanh dong tiep theo.</p>"
+                + "<p style='margin:0;font-size:13px;line-height:1.6;color:#334155;'>Vui lòng đăng nhập ExamBank để xem thông tin chi tiết và các hành động tiếp theo.</p>"
                 + "</td></tr>"
-                + "<tr><td style='padding:14px 24px;background:#f8fafc;font-size:12px;color:#64748b;'>Email tu dong tu ExamBank Notification Service.</td></tr>"
+                + "<tr><td style='padding:14px 24px;background:#f8fafc;font-size:12px;color:#64748b;'>Email tự động từ ExamBank Notification Service.</td></tr>"
                 + "</table></td></tr></table></body></html>";
     }
 
@@ -529,7 +529,7 @@ public class EmailOtpMailService {
             BigDecimal purchasedPrice,
             String expiresAt,
             String remindedAt) {
-        String subject = "ExamBank - Goi Premium cua ban se het han sau 3 ngay";
+        String subject = "ExamBank - Gói Premium của bạn sẽ hết hạn sau 3 ngày";
 
         try {
             MimeMessage mimeMessage = javaMailSender.createMimeMessage();
@@ -584,13 +584,13 @@ public class EmailOtpMailService {
         String safeRemindedAt = StringUtils.hasText(remindedAt) ? remindedAt : DEFAULT_CHANGED_AT;
 
         message.setText("Hello " + safeName + ",\n\n"
-                + "Goi Premium cua ban se het han trong vong 3 ngay toi.\n"
+                + "Gói Premium của bạn sẽ hết hạn trong vòng 3 ngày tới.\n"
                 + "Subscription ID: " + subscriptionId + "\n"
-                + "Goi: " + safePlanName + "\n"
-                + "So tien: " + safePrice + "\n"
-                + "Het han luc: " + safeExpiresAt + "\n"
-                + "Thong bao duoc gui luc: " + safeRemindedAt + "\n\n"
-                + "Vui long gia han de tranh gian doan quyen loi Premium.");
+                + "Gói: " + safePlanName + "\n"
+                + "Số tiền: " + safePrice + "\n"
+                + "Hết hạn lúc: " + safeExpiresAt + "\n"
+                + "Thông báo được gửi lúc: " + safeRemindedAt + "\n\n"
+                + "Vui lòng gia hạn để tránh gián đoạn quyền lợi Premium.");
 
         if (StringUtils.hasText(fromAddress)) {
             message.setFrom(fromAddress);
@@ -620,24 +620,24 @@ public class EmailOtpMailService {
                 + "<table role='presentation' width='640' cellspacing='0' cellpadding='0' style='background:#ffffff;border:1px solid #e2e8f0;border-radius:16px;overflow:hidden;'>"
                 + "<tr><td style='padding:18px 24px;background:linear-gradient(120deg,#0f172a,#1e293b);color:#ffffff;'>"
                 + "<div style='font-size:20px;font-weight:700;letter-spacing:0.3px;'>ExamBank</div>"
-                + "<div style='margin-top:6px;font-size:13px;opacity:0.85;'>Thong bao nhac han Premium</div>"
+                + "<div style='margin-top:6px;font-size:13px;opacity:0.85;'>Thông báo nhắc hạn Premium</div>"
                 + "</td></tr>"
                 + "<tr><td style='padding:24px;'>"
-                + "<h2 style='margin:0 0 12px 0;font-size:22px;color:#b45309;'>Goi Premium sap het han</h2>"
-                + "<p style='margin:0 0 12px 0;font-size:14px;line-height:1.6;'>Xin chao <strong>" + safeName
-                + "</strong>, goi Premium cua ban se het han trong 3 ngay toi. Vui long gia han de duy tri quyen loi.</p>"
+                + "<h2 style='margin:0 0 12px 0;font-size:22px;color:#b45309;'>Gói Premium sắp hết hạn</h2>"
+                + "<p style='margin:0 0 12px 0;font-size:14px;line-height:1.6;'>Xin chào <strong>" + safeName
+                + "</strong>, gói Premium của bạn sẽ hết hạn trong 3 ngày tới. Vui lòng gia hạn để duy trì quyền lợi.</p>"
                 + "<div style='margin:16px 0;padding:14px 16px;background:#fffbeb;border:1px solid #fcd34d;border-radius:10px;'>"
                 + "<div style='font-size:13px;margin-bottom:8px;'><strong>Subscription ID:</strong> "
                 + safeSubscriptionId + "</div>"
-                + "<div style='font-size:13px;margin-bottom:8px;'><strong>Goi:</strong> " + safePlanName + "</div>"
-                + "<div style='font-size:13px;margin-bottom:8px;'><strong>So tien:</strong> " + safePrice + "</div>"
-                + "<div style='font-size:13px;margin-bottom:8px;'><strong>Het han luc:</strong> " + safeExpiresAt
+                + "<div style='font-size:13px;margin-bottom:8px;'><strong>Gói:</strong> " + safePlanName + "</div>"
+                + "<div style='font-size:13px;margin-bottom:8px;'><strong>Số tiền:</strong> " + safePrice + "</div>"
+                + "<div style='font-size:13px;margin-bottom:8px;'><strong>Hết hạn lúc:</strong> " + safeExpiresAt
                 + "</div>"
-                + "<div style='font-size:13px;'><strong>Thong bao gui luc:</strong> " + safeRemindedAt + "</div>"
+                + "<div style='font-size:13px;'><strong>Thông báo gửi lúc:</strong> " + safeRemindedAt + "</div>"
                 + "</div>"
-                + "<p style='margin:0;font-size:13px;line-height:1.6;color:#334155;'>Truy cap trang quan ly goi de gia han ngay khi can.</p>"
+                + "<p style='margin:0;font-size:13px;line-height:1.6;color:#334155;'>Truy cập trang quản lý gói để gia hạn ngay khi cần.</p>"
                 + "</td></tr>"
-                + "<tr><td style='padding:14px 24px;background:#f8fafc;font-size:12px;color:#64748b;'>Email tu dong tu ExamBank Notification Service.</td></tr>"
+                + "<tr><td style='padding:14px 24px;background:#f8fafc;font-size:12px;color:#64748b;'>Email tự động từ ExamBank Notification Service.</td></tr>"
                 + "</table></td></tr></table></body></html>";
     }
 
@@ -651,12 +651,12 @@ public class EmailOtpMailService {
 
     private String resolveReviewedSubject(String decision) {
         if (isApprovedDecision(decision)) {
-            return "ExamBank - Yeu cau Premium cua ban da duoc duyet";
+            return "ExamBank - Yêu cầu Premium của bạn đã được duyệt";
         }
         if (isCancelledDecision(decision)) {
-            return "ExamBank - Goi Premium cua ban da bi huy";
+            return "ExamBank - Gói Premium của bạn đã bị hủy";
         }
-        return "ExamBank - Yeu cau Premium cua ban da bi tu choi";
+        return "ExamBank - Yêu cầu Premium của bạn đã bị từ chối";
     }
 
     private String resolveDecisionLabel(String decision) {

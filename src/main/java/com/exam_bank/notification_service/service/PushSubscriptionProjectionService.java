@@ -11,12 +11,17 @@ import java.util.concurrent.ConcurrentMap;
 
 import org.springframework.stereotype.Service;
 
+import lombok.RequiredArgsConstructor;
+
 import com.exam_bank.notification_service.dto.PushSubscription;
 import com.exam_bank.notification_service.dto.PushSubscriptionSyncMessage;
 import com.exam_bank.notification_service.dto.UserProfileSyncMessage;
 
 @Service
+@RequiredArgsConstructor
 public class PushSubscriptionProjectionService {
+
+    private final AuthPushSubscriptionClient authPushSubscriptionClient;
 
     private final ConcurrentMap<Long, UserProjection> userProjectionByUserId = new ConcurrentHashMap<>();
     private final ConcurrentMap<Long, ConcurrentMap<String, PushSubscription>> subscriptionsByUserId = new ConcurrentHashMap<>();
@@ -95,6 +100,11 @@ public class PushSubscriptionProjectionService {
 
         Map<String, PushSubscription> subscriptions = subscriptionsByUserId.get(userId);
         if (subscriptions == null || subscriptions.isEmpty()) {
+            hydrateUserSubscriptions(userId);
+            subscriptions = subscriptionsByUserId.get(userId);
+        }
+
+        if (subscriptions == null || subscriptions.isEmpty()) {
             return List.of();
         }
 
@@ -122,7 +132,31 @@ public class PushSubscriptionProjectionService {
             result.addAll(subscriptions.values());
         }
 
+        if (result.isEmpty()) {
+            return authPushSubscriptionClient.fetchByRole(normalizedRole);
+        }
+
         return result;
+    }
+
+    private void hydrateUserSubscriptions(Long userId) {
+        List<PushSubscription> subscriptions = authPushSubscriptionClient.fetchByUserId(userId);
+        if (subscriptions.isEmpty()) {
+            return;
+        }
+
+        ConcurrentMap<String, PushSubscription> projectionMap = subscriptionsByUserId.computeIfAbsent(
+                userId,
+                ignored -> new ConcurrentHashMap<>());
+
+        for (PushSubscription subscription : subscriptions) {
+            if (subscription == null || !hasText(subscription.getEndpoint())) {
+                continue;
+            }
+
+            projectionMap.put(subscription.getEndpoint(), subscription);
+            userIdByEndpoint.put(subscription.getEndpoint(), userId);
+        }
     }
 
     private void removeEndpointFromUser(Long userId, String endpoint) {
