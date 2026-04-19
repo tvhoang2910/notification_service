@@ -202,7 +202,7 @@ public class WebPushConsumer {
                 "{\"title\":\"%s\",\"body\":\"%s\",\"url\":\"%s\",\"tag\":\"achievement-unlocked\"}",
                 escapeJson(title),
                 escapeJson(body),
-                "/gamification");
+                "/dashboard/gamification");
     }
 
     private String buildStreakQualifiedPayload(AdminAlertMessage message) {
@@ -226,7 +226,7 @@ public class WebPushConsumer {
                 "{\"title\":\"%s\",\"body\":\"%s\",\"url\":\"%s\",\"tag\":\"streak-qualified\"}",
                 escapeJson(title),
                 escapeJson(body),
-                "/gamification");
+                "/dashboard/gamification");
     }
 
     private List<String> extractAchievementNames(Map<String, Object> metadata) {
