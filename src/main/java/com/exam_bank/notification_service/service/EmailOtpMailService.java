@@ -13,6 +13,8 @@ import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
 
 import java.math.BigDecimal;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 
 @Service
 public class EmailOtpMailService {
@@ -29,21 +31,80 @@ public class EmailOtpMailService {
 
     private final JavaMailSender javaMailSender;
     private final String fromAddress;
+    private final String frontendBaseUrl;
 
     public EmailOtpMailService(
             JavaMailSender javaMailSender,
-            @Value("${notification.email.from:}") String fromAddress) {
+            @Value("${notification.email.from:}") String fromAddress,
+            @Value("${app.frontend.base-url:http://localhost:5173}") String frontendBaseUrl) {
         this.javaMailSender = javaMailSender;
         this.fromAddress = fromAddress;
+        this.frontendBaseUrl = frontendBaseUrl;
     }
 
     public void sendOtpEmail(String toEmail, String otp, String purpose) {
+        if ("ACCOUNT_ACTIVATION".equalsIgnoreCase(purpose)) {
+            try {
+                MimeMessage mimeMessage = javaMailSender.createMimeMessage();
+                MimeMessageHelper helper = new MimeMessageHelper(mimeMessage, true, "UTF-8");
+                helper.setTo(toEmail);
+                helper.setSubject("ExamBank - Kích hoạt tài khoản của bạn");
+                
+                String safeOtp = escapeHtml(otp);
+                String encodedEmail = URLEncoder.encode(toEmail, StandardCharsets.UTF_8);
+                String activationUrl = frontendBaseUrl + "/activate?email=" + encodedEmail + "&otp=" + otp;
+                String safeUrl = escapeHtml(activationUrl);
+
+                String html = "<html><body style='margin:0;padding:0;background:#f8fafc;font-family:Segoe UI,Arial,sans-serif;color:#0f172a;'>"
+                        + "<table role='presentation' width='100%' cellspacing='0' cellpadding='0' style='padding:24px 0;'>"
+                        + "<tr><td align='center'>"
+                        + "<table role='presentation' width='640' cellspacing='0' cellpadding='0' style='background:#ffffff;border:1px solid #e2e8f0;border-radius:16px;overflow:hidden;'>"
+                        + "<tr><td style='padding:18px 24px;background:linear-gradient(120deg,#0f172a,#1e293b);color:#ffffff;'>"
+                        + "<div style='font-size:20px;font-weight:700;letter-spacing:0.3px;'>ExamBank</div>"
+                        + "<div style='margin-top:6px;font-size:13px;opacity:0.85;'>Kích hoạt tài khoản</div>"
+                        + "</td></tr>"
+                        + "<tr><td style='padding:24px;'>"
+                        + "<h2 style='margin:0 0 12px 0;font-size:22px;color:#0369a1;'>Chào mừng bạn đến với ExamBank</h2>"
+                        + "<p style='margin:0 0 12px 0;font-size:14px;line-height:1.6;'>Tài khoản của bạn đã được tạo. Vui lòng sử dụng mã OTP dưới đây hoặc click vào nút để kích hoạt tài khoản.</p>"
+                        + "<div style='margin:16px 0;padding:14px 16px;background:#f0f9ff;border:1px solid #bae6fd;border-radius:10px;text-align:center;'>"
+                        + "<div style='font-size:14px;margin-bottom:8px;'><strong>Mã OTP của bạn:</strong></div>"
+                        + "<div style='font-size:24px;font-weight:bold;letter-spacing:4px;color:#0369a1;'>" + safeOtp + "</div>"
+                        + "</div>"
+                        + "<div style='text-align:center;margin:24px 0;'>"
+                        + "<a href='" + safeUrl + "' style='background:#0f172a;color:#ffffff;padding:12px 24px;text-decoration:none;border-radius:8px;font-weight:bold;display:inline-block;'>Kích hoạt ngay</a>"
+                        + "</div>"
+                        + "<p style='margin:0;font-size:13px;line-height:1.6;color:#334155;'>Nếu nút trên không hoạt động, bạn có thể copy link sau vào trình duyệt:<br><a href='" + safeUrl + "' style='color:#0369a1;word-break:break-all;'>" + safeUrl + "</a></p>"
+                        + "</td></tr>"
+                        + "<tr><td style='padding:14px 24px;background:#f8fafc;font-size:12px;color:#64748b;'>Email tự động từ ExamBank Notification Service.</td></tr>"
+                        + "</table></td></tr></table></body></html>";
+
+                helper.setText(html, true);
+                if (StringUtils.hasText(fromAddress)) {
+                    helper.setFrom(fromAddress);
+                }
+
+                javaMailSender.send(mimeMessage);
+                log.info("Sending ACCOUNT_ACTIVATION HTML email to {}", toEmail);
+                return;
+            } catch (MessagingException exception) {
+                log.warn("Failed to build HTML ACCOUNT_ACTIVATION email for {}, fallback to text", toEmail, exception);
+            }
+        }
+
         SimpleMailMessage message = new SimpleMailMessage();
         message.setTo(toEmail);
         if (PURPOSE_EMAIL_VERIFICATION.equalsIgnoreCase(purpose)) {
             message.setSubject("ExamBank email verification code");
             message.setText("Your email verification OTP is: " + otp
                     + "\nPlease verify your account to activate sign-in.");
+        } else if ("ACCOUNT_ACTIVATION".equalsIgnoreCase(purpose)) {
+            String encodedEmail = URLEncoder.encode(toEmail, StandardCharsets.UTF_8);
+            String activationUrl = frontendBaseUrl + "/activate?email=" + encodedEmail + "&otp=" + otp;
+            message.setSubject("ExamBank - Kích hoạt tài khoản của bạn");
+            message.setText("Chào mừng bạn đến với ExamBank!\n\n"
+                    + "Mã OTP kích hoạt của bạn là: " + otp + "\n\n"
+                    + "Hoặc bạn có thể click vào link sau để kích hoạt tài khoản:\n"
+                    + activationUrl);
         } else {
             message.setSubject("Your OTP Verification Code");
             message.setText("Your OTP is: " + otp + "\nDo not share this code with anyone.");
