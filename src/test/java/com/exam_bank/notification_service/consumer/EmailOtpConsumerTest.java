@@ -67,6 +67,16 @@ class EmailOtpConsumerTest {
     }
 
     @Test
+    @DisplayName("consumeEmailOtp forwards temporary password purpose")
+    void consumeEmailOtpForwardsTemporaryPasswordPurpose() {
+        EmailOtpMessage message = new EmailOtpMessage("user@example.com", "TempPass-123", "TEMP_PASSWORD");
+
+        consumer.consumeEmailOtp(message);
+
+        verify(emailOtpMailService).sendOtpEmail("user@example.com", "TempPass-123", "TEMP_PASSWORD");
+    }
+
+    @Test
     @DisplayName("consumeEmailOtp wraps SMTP exception with no-requeue AMQP exception")
     void consumeEmailOtpWrapsSmtpException() {
         EmailOtpMessage message = new EmailOtpMessage("user@example.com", "445566", "EMAIL_VERIFICATION");

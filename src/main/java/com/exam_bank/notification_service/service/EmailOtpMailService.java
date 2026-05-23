@@ -21,6 +21,7 @@ public class EmailOtpMailService {
     private static final String DEFAULT_CHANGED_BY = "system";
     private static final String DEFAULT_CHANGED_AT = "unknown-time";
     private static final String PURPOSE_EMAIL_VERIFICATION = "EMAIL_VERIFICATION";
+    private static final String PURPOSE_TEMP_PASSWORD = "TEMP_PASSWORD";
     private static final String DECISION_APPROVED = "APPROVED";
     private static final String DECISION_REJECTED = "REJECTED";
     private static final String DECISION_CANCELLED = "CANCELLED";
@@ -44,6 +45,10 @@ public class EmailOtpMailService {
             message.setSubject("ExamBank email verification code");
             message.setText("Your email verification OTP is: " + otp
                     + "\nPlease verify your account to activate sign-in.");
+        } else if (PURPOSE_TEMP_PASSWORD.equalsIgnoreCase(purpose)) {
+            message.setSubject("ExamBank - temporary password for your new account");
+            message.setText("Your temporary password is: " + otp
+                    + "\nUse it to sign in once, then change your password immediately.");
         } else {
             message.setSubject("Your OTP Verification Code");
             message.setText("Your OTP is: " + otp + "\nDo not share this code with anyone.");

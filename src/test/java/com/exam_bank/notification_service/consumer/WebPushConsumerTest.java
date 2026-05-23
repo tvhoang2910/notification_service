@@ -105,6 +105,29 @@ class WebPushConsumerTest {
         }
 
         @Test
+        @DisplayName("handleReviewed does not throw when subscription endpoint is empty")
+        void handleReviewedDoesNotThrowWithEmptyEndpoint() {
+                WebPushConsumer consumer = new WebPushConsumer(pushService, projectionService);
+
+                PushSubscription subscription = sampleSubscription();
+                subscription.setEndpoint("");
+                when(projectionService.getSubscriptionsByUserId(11L)).thenReturn(List.of(subscription));
+
+                SubscriptionReviewedMessage message = new SubscriptionReviewedMessage();
+                message.setSubscriberUserId(11L);
+                message.setSubscriptionId(90L);
+                message.setDecision("APPROVED");
+                message.setPlanName("Pro Plan");
+
+                // black-box regression: invalid subscription endpoint should be safely handled
+                // (no crash)
+                org.assertj.core.api.Assertions.assertThatCode(() -> consumer.handleReviewed(message))
+                                .doesNotThrowAnyException();
+
+                verify(projectionService).getSubscriptionsByUserId(11L);
+        }
+
+        @Test
         @DisplayName("handleExpiryReminder rejects invalid payload")
         void handleExpiryReminderRejectsInvalidPayload() {
                 WebPushConsumer consumer = new WebPushConsumer(pushService, projectionService);
