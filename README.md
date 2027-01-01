@@ -1,48 +1,35 @@
-# Notification Service (exam_bank)
+# Notification Service (Exam Bank)
 
-Tai lieu nay mo ta module notification_service theo source code hien tai.
+Event-driven notification worker for the Exam Bank platform. It consumes messages from RabbitMQ to send transactional emails (OTP verification, account lock/unlock, subscription review updates) and delivers VAPID web push notifications using a local projection synced from `auth.events`.
 
-## 1. Tong quan
+Status: Active course and portfolio project. Part of the Exam Bank multi-service suite alongside [auth_service](https://github.com/tvhoang2910/auth_service), [exam_service](https://github.com/tvhoang2910/exam_service), [study_service](https://github.com/tvhoang2910/study_service), [community_service](https://github.com/tvhoang2910/community_service), and [Exam Web](https://github.com/tvhoang2910/Chuyen_de_cong_nghe_Japan).
 
-Notification Service la event-driven worker phu trach gui thong bao:
+Default port: `8081`
 
-- Gui email OTP.
-- Gui email account locked/unlocked.
-- Gui email subscription review requested/reviewed.
-- Gui web push cho reviewer/user/admin theo event.
+## Architecture notes
 
-Module nay khong cung cap REST API nghiep vu chinh. Luong xu ly tap trung vao RabbitMQ consumer.
+This service does not expose business REST endpoints. All work arrives through RabbitMQ queues, and each main email queue routes failed messages to a dedicated dead-letter queue on `notification.events.dlx` (for example, `MailSendException` throws `AmqpRejectAndDontRequeueException`).
 
-Port mac dinh:
+Instead of calling deprecated internal HTTP endpoints on `auth_service`, `AuthProjectionConsumer` listens to `auth.events` (`UserProfileSyncMessage` and `PushSubscriptionSyncMessage`) and stores push subscriptions locally for `WebPushConsumer`.
 
-- 8081
+## Tech stack
 
-## 2. Tech stack
-
-- Java 21
-- Spring Boot 4.0.3
+- Java 21, Spring Boot 4.0.3, Maven Wrapper (`mvnw` / `mvnw.cmd`)
 - Spring AMQP (RabbitMQ)
-- Spring Mail
-- Web Push (nl.martijndwars:web-push)
-- RestTemplate de goi auth_service internal APIs
-- Maven Wrapper (mvnw/mvnw.cmd)
+- Spring Mail (SMTP)
+- Web Push (`nl.martijndwars:web-push`)
+- JUnit 5 and Testcontainers
 
-## 3. Runtime requirements
+## Prerequisites
 
-Bat buoc:
-
-- RabbitMQ
-- SMTP server (local MailHog/Mailpit hoac Gmail SMTP)
 - JDK 21
+- RabbitMQ
+- SMTP server (MailHog or Mailpit on `localhost:1025` for local development, or Gmail SMTP with STARTTLS)
+- VAPID public/private key pair (for web push delivery)
 
-Can cho web push full-flow:
+## Run locally
 
-- auth_service dang chay va expose internal endpoints push subscription
-- VAPID public/private key hop le
-
-## 4. Chay local
-
-### 4.1 Environment variables (bo quan trong)
+Configure the minimum environment variables below (full queue and DLQ properties are defined in `application.properties`):
 
 ```bash
 PORT=8081
@@ -70,141 +57,61 @@ NOTIFICATION_EMAIL_FROM=noreply@example.com
 
 VAPID_PUBLIC_KEY=<public-vapid-key>
 VAPID_PRIVATE_KEY=<private-vapid-key>
-NOTIFICATION_INTERNAL_TOKEN=<set-in-env>
+NOTIFICATION_INTERNAL_TOKEN=<shared-internal-token>
 AUTH_SERVICE_BASE_URL=http://localhost:8080
 ```
 
-Luu y:
+Start the service:
 
-- Day la bo bien toi thieu de run local. Day du routing-key/queue/DLQ variable da co san trong application.properties.
-- NOTIFICATION_INTERNAL_TOKEN phai trung voi token phia auth_service dang yeu cau o internal endpoints.
+```bash
+# Linux / macOS
+./mvnw spring-boot:run
 
-### 4.2 Run service
-
-Windows:
-
-```powershell
+# Windows PowerShell
 .\mvnw.cmd spring-boot:run
 ```
 
-Linux/macOS:
+Build and run tests:
 
 ```bash
-./mvnw spring-boot:run
+./mvnw clean package
+./mvnw test
 ```
 
-Build package:
+## RabbitMQ topology
 
-```powershell
-.\mvnw.cmd clean package
-```
+Main topic exchanges: `notification.events` and `notification.events.dlx`.
 
-Run tests:
+### Email routes
 
-```powershell
-.\mvnw.cmd test
-```
+- `notification.send.email.otp` -> `notification-service.email-queue` (`EmailOtpConsumer`)
+- `notification.send.email.account-locked` -> `notification-service.account-locked-queue` (`AccountLockedConsumer`)
+- `notification.send.email.account-unlocked` -> `notification-service.account-unlocked-queue` (`AccountUnlockedConsumer`)
+- `notification.send.email.subscription-review-requested` -> `notification-service.subscription-review-queue` (`SubscriptionReviewRequestedConsumer`)
+- `notification.send.email.subscription-reviewed` -> `notification-service.subscription-reviewed-queue` (`SubscriptionReviewedConsumer`)
 
-## 5. Queue topology
+### Web push routes (`WebPushConsumer`)
 
-### 5.1 Main exchanges
+- `notification.send.webpush.subscription-review-requested` -> `notification-service.webpush-subscription-review-queue`
+- `notification.send.webpush.subscription-reviewed` -> `notification-service.webpush-subscription-reviewed-queue`
+- `notification.send.admin.alert` -> `notification-service.admin-alert-queue`
 
-- notification.events (topic, main exchange)
-- notification.events.dlx (topic, dead-letter exchange)
+## Tests
 
-### 5.2 Email routing
+- `EmailOtpConsumerTest`
+- `SubscriptionReviewedConsumerTest`
+- `WebPushConsumerTest`
+- `NotificationInfrastructureIntegrationTest` (uses Testcontainers)
 
-- notification.send.email.otp -> notification-service.email-queue
-- notification.send.email.account-locked -> notification-service.account-locked-queue
-- notification.send.email.account-unlocked -> notification-service.account-unlocked-queue
-- notification.send.email.subscription-review-requested -> notification-service.subscription-review-queue
-- notification.send.email.subscription-reviewed -> notification-service.subscription-reviewed-queue
+## Key source files
 
-Moi queue email chinh deu co DLQ qua notification.events.dlx voi dead-letter routing key rieng.
+- `src/main/resources/application.properties`
+- `src/main/java/com/exam_bank/notification_service/config/RabbitMQConfig.java`
+- `src/main/java/com/exam_bank/notification_service/config/WebPushConfig.java`
+- `src/main/java/com/exam_bank/notification_service/service/EmailOtpMailService.java`
+- `src/main/java/com/exam_bank/notification_service/consumer/EmailOtpConsumer.java`
+- `src/main/java/com/exam_bank/notification_service/consumer/WebPushConsumer.java`
 
-### 5.3 Web push routing
+## License
 
-- notification.send.webpush.subscription-review-requested -> notification-service.webpush-subscription-review-queue
-- notification.send.webpush.subscription-reviewed -> notification-service.webpush-subscription-reviewed-queue
-- notification.send.admin.alert -> notification-service.admin-alert-queue
-
-## 6. Consumers va payloads
-
-### 6.1 Email consumers
-
-- EmailOtpConsumer
-  - Queue: ${auth.notification.email-queue}
-  - Payload: EmailOtpMessage
-- AccountLockedConsumer
-  - Queue: ${auth.notification.email-account-locked-queue}
-  - Payload: AccountLockedMessage
-- AccountUnlockedConsumer
-  - Queue: ${auth.notification.email-account-unlocked-queue}
-  - Payload: AccountUnlockedMessage
-- SubscriptionReviewRequestedConsumer
-  - Queue: ${auth.notification.email-subscription-review-queue}
-  - Payload: SubscriptionReviewRequestedMessage
-- SubscriptionReviewedConsumer
-  - Queue: ${auth.notification.email-subscription-reviewed-queue}
-  - Payload: SubscriptionReviewedMessage
-
-Rule loi SMTP:
-
-- Neu send mail fail (MailSendException), consumer nem AmqpRejectAndDontRequeueException de message ve DLQ.
-
-### 6.2 Web push consumer
-
-- WebPushConsumer consume:
-  - ${auth.notification.web-push-subscription-review-queue}
-  - ${auth.notification.web-push-subscription-reviewed-queue}
-  - ${auth.notification.admin-alert-queue}
-
-Noi bo consumer se:
-
-- Doc push subscription projection cache local da duoc dong bo tu auth.events.
-- Gui web-push qua PushService (VAPID).
-
-## 7. Auth service integration
-
-Notification service khong con goi internal HTTP endpoint cua auth_service.
-
-Projection dong bo tu auth.events qua AuthProjectionConsumer:
-
-- UserProfileSyncMessage
-- PushSubscriptionSyncMessage
-
-WebPushConsumer chi query PushSubscriptionProjectionService trong cung service.
-
-Ghi chu migration:
-
-- Internal endpoint cu cua auth da duoc danh dau DEPRECATED va co sunset date.
-
-## 8. SMTP va VAPID ghi chu
-
-- Local dev mac dinh dang tro toi localhost:1025 (MailHog/Mailpit).
-- Neu dung Gmail SMTP, can bat SMTP auth + STARTTLS va set SPRING_MAIL_USERNAME/PASSWORD.
-- VAPID key mac dinh trong properties chi la placeholder; nen set lai qua env trong moi truong that.
-
-## 9. Test scope hien co
-
-Module dang co test cho:
-
-- EmailOtpConsumerTest
-- SubscriptionReviewedConsumerTest
-- WebPushConsumerTest
-- NotificationInfrastructureIntegrationTest
-
-Luu y:
-
-- NotificationInfrastructureIntegrationTest co su dung Testcontainers.
-
-## 10. Source references
-
-Cac file can doc nhanh:
-
-- src/main/resources/application.properties
-- src/main/java/com/exam_bank/notification_service/config/RabbitMQConfig.java
-- src/main/java/com/exam_bank/notification_service/config/WebPushConfig.java
-- src/main/java/com/exam_bank/notification_service/service/EmailOtpMailService.java
-- src/main/java/com/exam_bank/notification_service/consumer/EmailOtpConsumer.java
-- src/main/java/com/exam_bank/notification_service/consumer/WebPushConsumer.java
+MIT. See [LICENSE](LICENSE).
